@@ -7,7 +7,7 @@ App web de un solo archivo (`index.html`) para grabar las reuniones sindicales y
 - 📌 Registro de acuerdos durante la reunión, con el punto del orden del día y quién tiene la palabra.
 - ☁ Audios, transcripciones y actas guardados en Firebase.
 - 📄 Word con encabezado de la delegación, orden del día, desarrollo, acuerdos (PRIMERO, SEGUNDO…), firmas, lista de asistencia y la transcripción como anexo.
-- 💬 Chat para preguntar sobre las actas («¿qué se acordó sobre el convivio?»), con Gemini o, sin clave, con búsqueda por palabras.
+- 💬 Chat para preguntar sobre las actas («¿qué se acordó sobre el convivio?») con IA local en el equipo, sin claves ni servidores externos.
 
 Sin configurar Firebase, la app funciona en **modo local** (todo queda en el navegador), útil para probarla.
 
@@ -109,14 +109,22 @@ En la pestaña **📋 Datos** de cada reunión:
 
 El lema y el orden predeterminado se cambian en ⚙️ Ajustes. Puedes crear la reunión días antes, enviar la convocatoria y el día de la asamblea grabar en esa misma reunión.
 
-## Chat: preguntar a las actas
+## Chat: preguntar a las actas (IA local)
 
 Botón **💬 Preguntar** en la lista de reuniones (o 💬 dentro de una reunión para preguntar solo sobre ella).
 
-- **Con clave de Gemini:** responde preguntas completas citando la fecha de la reunión y el número de acuerdo. Crea la clave gratis en <https://aistudio.google.com/apikey> y pégala en ⚙️ Ajustes → *Asistente de preguntas*. La clave se guarda en Firebase (nodo `config`, protegido por las reglas), así que la configuras una sola vez para todos.
-- **Sin clave:** busca las palabras de tu pregunta en acuerdos, desarrollo y transcripciones.
-- Para responder, el contenido de las actas se envía a Google. En el nivel gratuito, Google puede usar esos datos para mejorar sus productos; si eso les preocupa, activen la facturación en AI Studio o desmarquen «Incluir transcripciones».
-- Si Google retira el modelo configurado, la app busca sola otro modelo *Flash* disponible.
+La IA corre **dentro de cada equipo**: no usa claves, no depende de servidores de IA externos y las actas no salen del dispositivo. Se prepara una vez por equipo en **⚙️ Ajustes → IA local** con «⬇ Preparar IA en este equipo».
+
+| Motor | Dónde funciona | Qué necesita |
+|---|---|---|
+| IA integrada de Chrome | Computadora con Chrome 148 o más reciente | 16 GB de RAM (o tarjeta gráfica de más de 4 GB) y 22 GB libres; Chrome la descarga una vez |
+| Modelo descargable (Qwen) | Computadora y Android con Chrome | WebGPU; descarga única de 1 GB (Ligero) o 2 GB (Mejor) |
+| Búsqueda sin IA | Cualquier equipo | Nada; muestra los fragmentos de las actas que coinciden |
+
+- En **Automático**, la app usa la IA de Chrome si el equipo la tiene; si no, el modelo descargable.
+- Después de preparar, funciona **sin internet**.
+- Si la IA falla (por ejemplo, falta de memoria), el chat responde con la búsqueda por palabras en lugar de quedarse sin respuesta.
+- Es una IA pequeña: responde bien preguntas concretas sobre acuerdos y temas, pero redacta más sencillo que una IA en la nube. Verifiquen lo importante en el acta.
 
 En **⚙️ Ajustes** se cambian el encabezado del acta, el nombre de la delegación, el lugar y la sede, los firmantes y el orden del día predeterminados.
 

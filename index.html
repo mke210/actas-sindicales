@@ -195,6 +195,9 @@ details.ayuda ul{padding-left:20px;margin:8px 0}
 .chat-in textarea{min-height:46px;max-height:160px;flex:1}
 .clave{display:flex;gap:6px}
 .clave input{flex:1}
+.ia-estado{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.chat-ia{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.chat-ia .prog{flex-basis:100%;margin:0}
 
 /* Editor del orden del día */
 .op{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
@@ -404,6 +407,7 @@ details.ayuda ul{padding-left:20px;margin:8px 0}
         <label class="f">Buscar en<select id="chatAlcance"></select></label>
         <label class="opc2"><input type="checkbox" id="chatTx" checked> Incluir transcripciones</label>
       </div>
+      <div class="chat-ia"><span id="chatIA">Revisando la IA local…</span><button class="btn-s" type="button" id="btnChatPreparar" hidden>⬇ Preparar IA</button><div class="prog" id="chatProg"><i></i></div></div>
       <div id="chatMsgs"></div>
       <div class="sugerencias" id="chatSug"></div>
       <form id="chatForm" class="chat-in">
@@ -431,20 +435,33 @@ details.ayuda ul{padding-left:20px;margin:8px 0}
         <label class="f full">Orden del día predeterminado <small>Un punto por renglón.</small><textarea id="cfgOrden" rows="7"></textarea></label>
       </div>
     </div>
-    <div class="card">
-      <h3>💬 Asistente de preguntas (IA)</h3>
-      <p class="sub">Para responder preguntas sobre las actas se usa Gemini, la IA de Google. Crea una clave gratis en
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> y pégala aquí.
-        La clave se guarda en Firebase y la pueden usar todos los usuarios autorizados. Sin clave, el chat solo busca palabras en las actas.</p>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="btnGuardarCfg">Guardar ajustes</button></div>
+    <div class="card" id="cardIA">
+      <h3>💬 IA local para preguntar a las actas</h3>
+      <p class="sub">Responde preguntas sobre las actas <b>dentro de este equipo</b>: sin internet, sin claves y sin servidores externos; las actas no salen del dispositivo. Se prepara una sola vez en cada equipo.</p>
+      <div id="iaEstado" class="ia-estado">Revisando este equipo…</div>
       <div class="grid">
-        <label class="f full">Clave de Gemini
-          <div class="clave"><input type="password" id="cfgGeminiKey" autocomplete="off" placeholder="AQ.… o AIza…"><button class="btn-s" type="button" id="btnVerClave">👁</button><button class="btn-s" type="button" id="btnProbarIA">🔌 Probar</button></div>
-          <div id="probarIA" class="mut" style="font-weight:400"></div>
-        </label>
-        <label class="f">Modelo <small>Déjalo así salvo que Google lo cambie.</small><input type="text" id="cfgGeminiModelo" placeholder="gemini-flash-latest"></label>
+        <label class="f">Motor
+          <select id="iaMotor">
+            <option value="auto">Automático (recomendado)</option>
+            <option value="chrome">IA integrada de Chrome (solo computadora)</option>
+            <option value="webllm">Modelo descargable (computadora y Android)</option>
+            <option value="busqueda">Solo búsqueda, sin IA</option>
+          </select></label>
+        <label class="f">Tamaño del modelo descargable
+          <select id="iaModelo">
+            <option value="ligero">Ligero · descarga de 1 GB aprox. (celular)</option>
+            <option value="mejor">Mejor · descarga de 2 GB aprox. (computadora)</option>
+          </select></label>
+      </div>
+      <div class="prog" id="iaProg" style="margin-top:12px"><i></i></div>
+      <div id="iaMsg" class="mut"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="button" id="btnIAPreparar">⬇ Preparar IA en este equipo</button>
+        <button class="btn-s" type="button" id="btnIAProbar">🔌 Probar</button>
+        <button class="btn-s peligro" type="button" id="btnIABorrar">🗑 Borrar modelo descargado</button>
       </div>
     </div>
-    <div class="row" style="margin-bottom:14px"><button class="btn" id="btnGuardarCfg">Guardar ajustes</button></div>
     <div class="card">
       <details class="ayuda">
         <summary>Consejos para grabar mejor</summary>
@@ -1457,36 +1474,164 @@ $('#btnAjustes').onclick = () => {
   $('#cfgEncabezado').value = CFG.encabezado || ''; $('#cfgDelegacion').value = CFG.delegacion || '';
   $('#cfgLugar').value = CFG.lugar || ''; $('#cfgSede').value = CFG.sede || ''; $('#cfgLema').value = CFG.lema || '';
   $('#cfgFirmantes').value = CFG.firmantesTxt || ''; $('#cfgOrden').value = CFG.ordenTxt || '';
-  $('#cfgGeminiKey').value = CFG.geminiKey || ''; $('#cfgGeminiModelo').value = CFG.geminiModelo || '';
   show('vAjustes');
+  refrescarEstadoIA();
 };
 $('#btnVolverAj').onclick = () => show(vistaPrevia);
-$('#btnProbarIA').onclick = async () => {
-  const key = $('#cfgGeminiKey').value.trim(), out = $('#probarIA'), b = $('#btnProbarIA');
-  if (!key) { out.textContent = 'Primero pega la clave.'; return; }
-  b.disabled = true; out.style.color = ''; out.textContent = 'Probando conexión con Gemini…';
-  try {
-    const { txt, modelo } = await preguntarGemini('Responde únicamente con la palabra: CONECTADO', [{ role: 'user', text: 'Prueba de conexión' }], key);
-    out.style.color = 'var(--ok)';
-    out.textContent = `✅ Gemini funciona (modelo ${modelo}). Respondió: “${txt.slice(0, 40)}”. No olvides pulsar “Guardar ajustes”.`;
-  } catch (e) { out.style.color = 'var(--err)'; out.textContent = '❌ ' + e.message; }
-  b.disabled = false;
-};
-$('#btnVerClave').onclick = () => { const i = $('#cfgGeminiKey'); i.type = i.type === 'password' ? 'text' : 'password'; };
 $('#btnGuardarCfg').onclick = async () => {
   CFG = { encabezado: $('#cfgEncabezado').value, delegacion: $('#cfgDelegacion').value.trim(), lugar: $('#cfgLugar').value.trim(), sede: $('#cfgSede').value.trim(), lema: $('#cfgLema').value.trim(),
-    firmantesTxt: $('#cfgFirmantes').value, ordenTxt: $('#cfgOrden').value,
-    geminiKey: $('#cfgGeminiKey').value.trim(), geminiModelo: $('#cfgGeminiModelo').value.trim() };
-  modeloActivo = null;
+    firmantesTxt: $('#cfgFirmantes').value, ordenTxt: $('#cfgOrden').value };
   try { await store.saveConfig(CFG); aplicarCfg(); toast('Ajustes guardados ✓', 'ok'); show(vistaPrevia); }
   catch (e) { toast('No se pudieron guardar: ' + e.message, 'err'); }
 };
 
+/* ────────────────────── IA local (sin internet ni claves) ────────────────────── */
+// Motores: 1) IA integrada de Chrome (Gemini Nano, en el equipo)  2) modelo descargable con WebLLM (WebGPU)  3) búsqueda sin IA
+const WEBLLM_URL = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const IA_MODELOS = { ligero: { base: 'Qwen2.5-1.5B-Instruct', nombre: 'Qwen 1.5B' }, mejor: { base: 'Qwen2.5-3B-Instruct', nombre: 'Qwen 3B' } };
+const ES_ANDROID = /Android/i.test(navigator.userAgent);
+const IA = { pref: { motor: 'auto', modelo: ES_ANDROID ? 'ligero' : 'mejor', ...lsGet('as_ia', {}) }, webllm: null, engine: null, engineId: null, cargando: null, f16: null };
+const OPC_NANO = { expectedInputs: [{ type: 'text', languages: ['es'] }], expectedOutputs: [{ type: 'text', languages: ['es'] }] };
+
+async function soportaF16() {
+  if (IA.f16 !== null) return IA.f16;
+  try { const a = await navigator.gpu?.requestAdapter(); IA.f16 = !!a?.features?.has('shader-f16'); } catch { IA.f16 = false; }
+  return IA.f16;
+}
+async function idWebLLM(tam = IA.pref.modelo) { return IA_MODELOS[tam].base + ((await soportaF16()) ? '-q4f16_1-MLC' : '-q4f32_1-MLC'); }
+async function libWebLLM() { if (!IA.webllm) IA.webllm = await import(WEBLLM_URL); return IA.webllm; }
+
+async function estadoChrome() {
+  if (!('LanguageModel' in self)) return 'no';
+  try { return await LanguageModel.availability(OPC_NANO); }
+  catch { try { return await LanguageModel.availability(); } catch { return 'no'; } }
+}
+async function estadoWebLLM() {
+  if (!navigator.gpu) return { ok: false, razon: 'este navegador no tiene WebGPU (usa Chrome actualizado)' };
+  const a = await navigator.gpu.requestAdapter().catch(() => null);
+  if (!a) return { ok: false, razon: 'la tarjeta gráfica de este equipo no es compatible con WebGPU' };
+  const id = await idWebLLM();
+  try { const w = await libWebLLM(); return { ok: true, id, enCache: await w.hasModelInCache(id) }; }
+  catch { return { ok: true, id, enCache: false, sinLib: true }; }
+}
+
+// Decide qué motor se usa en este equipo y si ya está listo
+async function diagnosticoIA() {
+  const m = IA.pref.motor, tam = IA_MODELOS[IA.pref.modelo].nombre;
+  if (m === 'busqueda') return { tipo: 'busqueda', listo: true, texto: 'Modo búsqueda por palabras (sin IA).' };
+  if (m === 'auto' || m === 'chrome') {
+    const c = await estadoChrome();
+    if (c === 'available') return { tipo: 'chrome', listo: true, nombre: 'IA integrada de Chrome', texto: '✅ IA local lista: IA integrada de Chrome. Funciona sin internet.' };
+    if (c === 'downloadable' || c === 'downloading')
+      return { tipo: 'chrome', listo: false, nombre: 'IA integrada de Chrome', texto: 'Este equipo puede usar la IA integrada de Chrome. Pulsa “Preparar” para que Chrome la descargue (una sola vez, varios GB; requiere internet solo esa vez).' };
+    if (m === 'chrome') return { tipo: 'busqueda', listo: true, texto: 'Este equipo no cumple los requisitos de la IA integrada de Chrome (Chrome 148 o más reciente en computadora, 16 GB de RAM o tarjeta gráfica de más de 4 GB y 22 GB libres). Elige “Modelo descargable”. Mientras, se usa la búsqueda por palabras.' };
+  }
+  const w = await estadoWebLLM();
+  if (!w.ok) return { tipo: 'busqueda', listo: true, texto: `No se puede usar IA local: ${w.razon}. Se usa la búsqueda por palabras.` };
+  if (w.enCache || (IA.engine && IA.engineId === w.id)) return { tipo: 'webllm', listo: true, id: w.id, nombre: tam, texto: `✅ IA local lista: modelo ${tam} descargado en este equipo. Funciona sin internet.` };
+  return { tipo: 'webllm', listo: false, id: w.id, nombre: tam, texto: `Falta descargar el modelo ${tam} en este equipo (${IA.pref.modelo === 'ligero' ? '1 GB' : '2 GB'} aprox., una sola vez, de preferencia con wifi). Pulsa “Preparar”.` };
+}
+
+async function crearSesionNano(initialPrompts, onProg) {
+  const monitor = m => m.addEventListener('downloadprogress', e => onProg && onProg(e.loaded, 'Chrome está descargando su IA…'));
+  try { return await LanguageModel.create({ ...OPC_NANO, initialPrompts, monitor }); }
+  catch (e) { if (e.name === 'NotSupportedError') return await LanguageModel.create({ initialPrompts, monitor }); throw e; }
+}
+async function motorWebLLM(onProg) {
+  const id = await idWebLLM();
+  if (IA.engine && IA.engineId === id) return IA.engine;
+  if (IA.cargando) return IA.cargando;
+  IA.cargando = (async () => {
+    const w = await libWebLLM();
+    if (IA.engine) { try { await IA.engine.unload(); } catch { } IA.engine = null; IA.engineId = null; }
+    const eng = await w.CreateMLCEngine(id, {
+      initProgressCallback: r => onProg && onProg(r.progress, /fetch|download/i.test(r.text) ? 'Descargando el modelo…' : 'Cargando la IA en memoria…')
+    });
+    IA.engine = eng; IA.engineId = id;
+    return eng;
+  })();
+  try { return await IA.cargando; } finally { IA.cargando = null; }
+}
+async function prepararIA(onProg) {
+  const d = await diagnosticoIA();
+  if (d.tipo === 'chrome') { const s = await crearSesionNano([], onProg); s.destroy(); return; }
+  if (d.tipo === 'webllm') { await motorWebLLM(onProg); return; }
+  throw new Error(d.texto);
+}
+function errorIA(e) {
+  const m = String(e?.message || e);
+  console.error('IA local:', e);
+  if (/memory|OOM|allocate|device (was )?lost/i.test(m)) return 'Al equipo no le alcanzó la memoria para la IA. Cierra otras pestañas o elige el modelo “Ligero” en ⚙️ Ajustes.';
+  if (/fetch|network|Failed to/i.test(m)) return 'No se pudo descargar el modelo. Revisa tu internet (solo se necesita la primera vez) e inténtalo de nuevo.';
+  if (/quota|storage/i.test(m)) return 'No hay espacio suficiente en el equipo para guardar el modelo.';
+  return 'La IA local falló: ' + m;
+}
+
+// Genera la respuesta con el motor local, mostrando el texto conforme se escribe
+async function generarLocal(d, sistema, historial, pregunta, onTexto, onProg) {
+  if (d.tipo === 'chrome') {
+    const ini = [{ role: 'system', content: sistema }, ...historial.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.text }))];
+    const s = await crearSesionNano(ini, onProg);
+    let acc = '';
+    try { for await (const ch of s.promptStreaming(pregunta)) { acc = acc && ch.startsWith(acc) ? ch : acc + ch; onTexto(acc); } }
+    finally { s.destroy(); }
+    return acc.trim();
+  }
+  const eng = await motorWebLLM(onProg);
+  const msgs = [{ role: 'system', content: sistema }, ...historial.map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.text })), { role: 'user', content: pregunta }];
+  const flujo = await eng.chat.completions.create({ messages: msgs, stream: true, temperature: 0.2, max_tokens: 700 });
+  let acc = '';
+  for await (const c of flujo) { acc += c.choices?.[0]?.delta?.content || ''; onTexto(acc); }
+  return acc.trim();
+}
+function presupuestoContexto(d) { return d.tipo === 'chrome' ? 9000 : 6000; } // caracteres de actas que se le dan a la IA
+
+/* ── Ajustes de la IA local (se guardan en cada equipo) ── */
+async function refrescarEstadoIA() {
+  $('#iaMotor').value = IA.pref.motor; $('#iaModelo').value = IA.pref.modelo;
+  $('#iaEstado').textContent = 'Revisando este equipo…';
+  const d = await diagnosticoIA();
+  $('#iaEstado').textContent = d.texto;
+  $('#btnIAPreparar').hidden = d.listo || d.tipo === 'busqueda';
+  $('#btnIAProbar').hidden = !(d.listo && d.tipo !== 'busqueda');
+  return d;
+}
+function barra(sel, v) { const b = $(sel); if (!b) return; b.classList.toggle('on', v != null); if (v != null) b.firstElementChild.style.width = Math.round(v * 100) + '%'; }
+$('#iaMotor').onchange = e => { IA.pref.motor = e.target.value; lsSet('as_ia', IA.pref); refrescarEstadoIA(); };
+$('#iaModelo').onchange = e => { IA.pref.modelo = e.target.value; lsSet('as_ia', IA.pref); refrescarEstadoIA(); };
+$('#btnIAPreparar').onclick = async () => {
+  const b = $('#btnIAPreparar'); b.disabled = true; $('#iaMsg').textContent = 'Preparando… no cierres esta página.';
+  try {
+    await prepararIA((v, t) => { barra('#iaProg', v); $('#iaMsg').textContent = `${t} ${Math.round(v * 100)}%`; });
+    $('#iaMsg').textContent = '✅ Listo. Ya puedes usar 💬 Preguntar en este equipo, incluso sin internet.';
+  } catch (e) { $('#iaMsg').textContent = '❌ ' + errorIA(e); }
+  barra('#iaProg', null); b.disabled = false; refrescarEstadoIA();
+};
+$('#btnIAProbar').onclick = async () => {
+  const b = $('#btnIAProbar'); b.disabled = true; const t0 = Date.now();
+  $('#iaMsg').textContent = 'Probando la IA local…';
+  try {
+    const d = await diagnosticoIA();
+    const r = await generarLocal(d, 'Responde en español con una sola frase corta.', [], 'Saluda a la delegación sindical.', t => { $('#iaMsg').textContent = '…' + t; }, (v, t) => { barra('#iaProg', v); $('#iaMsg').textContent = `${t} ${Math.round(v * 100)}%`; });
+    $('#iaMsg').textContent = `✅ La IA local respondió en ${Math.round((Date.now() - t0) / 1000)} s: “${r.slice(0, 120)}”`;
+  } catch (e) { $('#iaMsg').textContent = '❌ ' + errorIA(e); }
+  barra('#iaProg', null); b.disabled = false;
+};
+$('#btnIABorrar').onclick = async () => {
+  if (!confirm('¿Borrar de este equipo los modelos de IA descargados? Para volver a usarlos habrá que descargarlos otra vez.')) return;
+  try {
+    const w = await libWebLLM();
+    if (IA.engine) { try { await IA.engine.unload(); } catch { } IA.engine = null; IA.engineId = null; }
+    for (const tam of Object.keys(IA_MODELOS)) for (const suf of ['-q4f16_1-MLC', '-q4f32_1-MLC']) { try { await w.deleteModelAllInfoInCache(IA_MODELOS[tam].base + suf); } catch { } }
+    $('#iaMsg').textContent = 'Modelos borrados de este equipo.';
+  } catch (e) { $('#iaMsg').textContent = '❌ ' + errorIA(e); }
+  refrescarEstadoIA();
+};
+
 /* ────────────────────── chat: preguntar a las actas ────────────────────── */
-const CHAT = { hist: [], datos: null, clave: '', ocupado: false };
-let modeloActivo = null;
+const CHAT = { hist: [], datos: null, clave: '', ocupado: false, diag: null };
 let vistaPreviaChat = 'vLista';
-const SUGERENCIAS = ['¿Qué acuerdos se tomaron en la última asamblea?', 'Resume la última asamblea', '¿Qué se ha acordado sobre movilizaciones?', '¿Qué temas quedaron pendientes?', '¿Quiénes han participado más?'];
+const SUGERENCIAS = ['¿Qué acuerdos se tomaron en la última asamblea?', 'Resume la última asamblea', '¿Qué se ha acordado sobre movilizaciones?', '¿Qué temas quedaron pendientes?', '¿Cuántas reuniones hay registradas?'];
 
 async function abrirChat(alcance = 'todas') {
   if (G.estado !== 'inactivo') return toast('Termina la grabación primero.', 'err');
@@ -1501,8 +1646,27 @@ async function abrirChat(alcance = 'todas') {
   CHAT.datos = null; CHAT.clave = '';
   nuevaConversacion();
   show('vChat');
+  refrescarChatIA();
   setTimeout(() => $('#chatInput').focus(), 100);
 }
+async function refrescarChatIA() {
+  $('#chatIA').textContent = 'Revisando la IA local…';
+  const d = CHAT.diag = await diagnosticoIA();
+  $('#chatIA').textContent = d.texto;
+  $('#btnChatPreparar').hidden = d.listo || d.tipo === 'busqueda';
+  $('#chatModo').textContent = d.tipo === 'busqueda' || !d.listo
+    ? 'Mientras no haya IA local, el chat busca palabras en las actas.'
+    : 'Las respuestas se generan en este equipo; las actas no se envían a ningún servidor. Verifica lo importante en el acta original.';
+  return d;
+}
+$('#btnChatPreparar').onclick = async () => {
+  const b = $('#btnChatPreparar'); b.disabled = true;
+  try {
+    await prepararIA((v, t) => { barra('#chatProg', v); $('#chatIA').textContent = `${t} ${Math.round(v * 100)}% — no cierres esta página.`; });
+    toast('IA local lista ✓', 'ok');
+  } catch (e) { toast(errorIA(e), 'err'); }
+  barra('#chatProg', null); b.disabled = false; refrescarChatIA();
+};
 $('#btnChat').onclick = () => abrirChat('todas');
 $('#btnChatReunion').onclick = () => abrirChat(RID);
 $('#btnVolverChat').onclick = () => show(vistaPreviaChat);
@@ -1512,15 +1676,9 @@ $('#chatTx').onchange = () => nuevaConversacion();
 
 function nuevaConversacion() {
   CHAT.hist = [];
-  const conIA = !!CFG.geminiKey;
   $('#chatMsgs').innerHTML = '';
-  agregarMsg('bot', conIA
-    ? 'Hola. Pregúntame lo que quieras sobre las actas: acuerdos, quién propuso algo, qué se trató en un punto, fechas… Respondo solo con lo que está registrado.'
-    : 'Hola. Todavía no hay clave de Gemini en ⚙️ Ajustes, así que por ahora **busco palabras** en los acuerdos, el desarrollo y las transcripciones. Con la clave podré responder preguntas completas.');
+  agregarMsg('bot', 'Hola. Pregúntame sobre las actas: acuerdos, quién propuso algo, qué se trató en un punto, fechas… Respondo solo con lo que está registrado.');
   $('#chatSug').innerHTML = SUGERENCIAS.map(s => `<button type="button">${esc(s)}</button>`).join('');
-  $('#chatModo').textContent = conIA
-    ? 'Respuestas con Gemini (IA de Google). Para responder, el contenido de las actas se envía a Google. Verifica lo importante en el acta original.'
-    : 'Modo búsqueda sin IA.';
 }
 $('#chatSug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#chatInput').value = b.textContent; enviarPregunta(); } });
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); enviarPregunta(); });
@@ -1567,99 +1725,84 @@ async function cargarDatosChat() {
   return lista;
 }
 
-function textoReunion(r, conTx) {
+/* ── Recuperación: elige los fragmentos de las actas que mejor responden la pregunta ── */
+const normTxt = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const VACIAS = new Set('que como cual cuales cuando donde quien quienes cuanto cuanta cuantos cuantas para por con sin sobre los las del una uno unos unos unas hay fue fueron son esta este estos estas ese esa eso entre desde hasta tiene tienen tuvo hizo dijo segun algo todo todos todas mas muy pero porque sea ser han habia ultima ultimo ultimas ultimos asamblea asambleas reunion reuniones acta actas puedes podrias dime dame sabes'.split(' '));
+const tokens = s => normTxt(s).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !VACIAS.has(w)).map(w => w.length > 5 ? w.slice(0, 5) : w);
+const MESES_N = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function mencionaFecha(q, iso) {
+  if (!iso) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  return q.includes(`${d} de ${MESES_N[m - 1]}`) || q.includes(`${pad(d)}/${pad(m)}`) || q.includes(`${d}/${m}/`) || q.includes(`${d}/${pad(m)}`);
+}
+function fichaReunion(r) {
   const orden = lineas(r.ordenTxt), asis = lineas(r.asistentesTxt);
-  const out = [`=== REUNIÓN DEL ${fechaCorta(r.fecha)} · Asamblea ${r.tipo || ''} ===`,
-    `Horario: ${r.horaInicio || '?'} a ${r.horaCierre || '?'} h · Lugar: ${r.lugar || '-'} · Sede: ${r.sede || '-'}`,
-    `Asistentes (${r.numAsistentes || asis.length || '?'}): ${asis.join(', ') || 'sin lista'}`,
-    'Orden del día:', ...orden.map((o, i) => `${i + 1}. ${o}`)];
-  const dev = orden.map((o, i) => lineas(r.desarrollo[i]).length ? `Punto ${i + 1} (${o}): ${lineas(r.desarrollo[i]).join(' ')}` : '').filter(Boolean);
-  if (dev.length) out.push('Desarrollo:', ...dev);
   const acus = r.acuerdos.map(a => (a.texto || '').trim()).filter(Boolean);
-  out.push('Acuerdos:', ...(acus.length ? acus.map((t, i) => `${ordinal(i + 1)}. ${t}`) : ['(sin acuerdos registrados)']));
-  const fir = r.firmantes.filter(f => f.nombre || f.cargo).map(f => `${f.nombre} (${f.cargo})`);
-  if (fir.length) out.push('Firmantes: ' + fir.join('; '));
-  if (conTx && r.segs.length) {
-    out.push('Transcripción automática:');
-    r.segs.forEach(s => out.push(`[${fmtT(s.t)}] (punto ${s.punto + 1})${s.habla ? ' ' + s.habla + ':' : ''} ${s.texto}`));
-  }
-  return out.join('\n');
+  return [`=== Asamblea ${r.tipo || ''} del ${fechaCorta(r.fecha)} (${r.horaInicio || '?'} a ${r.horaCierre || '?'} h, ${r.sede || r.lugar || 'sede sin registrar'}) ===`,
+    `Asistentes: ${r.numAsistentes || asis.length || 'sin registro'}${asis.length ? ' (' + asis.join(', ') + ')' : ''}`,
+    `Orden del día: ${orden.map((o, i) => `${i + 1}. ${o}`).join('; ') || 'sin registrar'}`,
+    ...orden.map((o, i) => lineas(r.desarrollo[i]).length ? `Desarrollo del punto ${i + 1}: ${lineas(r.desarrollo[i]).join(' ')}` : '').filter(Boolean),
+    `Acuerdos: ${acus.length ? acus.map((t, i) => `${ordinal(i + 1)}. ${t}`).join(' | ') : 'sin acuerdos registrados'}`].join('\n');
 }
-function construirContexto(lista) {
-  const LIM = 600000; // caracteres; Gemini Flash admite mucho más, pero así es rápido
-  let conTx = lista.map(() => true), recortado = false;
-  const armar = () => lista.map((r, i) => textoReunion(r, conTx[i])).join('\n\n');
-  let txt = armar();
-  // Si no cabe, quita primero las transcripciones de las reuniones más antiguas
-  for (let i = 0; txt.length > LIM && i < lista.length; i++) { if (lista[i].segs.length) { conTx[i] = false; recortado = true; txt = armar(); } }
-  if (txt.length > LIM) { txt = txt.slice(txt.length - LIM); recortado = true; }
-  return { txt, recortado };
-}
-
-async function llamarGemini(modelo, body, key) {
-  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 120000);
-  try {
-    return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl.signal
-    });
-  } catch (e) {
-    console.error('Gemini:', e);
-    if (e.name === 'AbortError') throw new Error('Gemini tardó más de 2 minutos en responder. Inténtalo de nuevo o desmarca “Incluir transcripciones”.');
-    throw new Error('No se pudo conectar con Gemini. Revisa tu internet e inténtalo de nuevo.');
-  } finally { clearTimeout(to); }
-}
-async function descubrirModelo(key) {
-  try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
-    const j = await r.json();
-    const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-      .map(m => m.name.replace(/^models\//, ''))
-      .filter(n => /flash/.test(n) && !/(image|tts|audio|live|embedding|vision|learnlm)/.test(n));
-    const estables = ms.filter(n => !/(exp|preview)/.test(n));
-    const num = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
-    const orden = l => l.sort((a, b) => num(b) - num(a) || (/lite/.test(a) - /lite/.test(b)));
-    return orden(estables)[0] || orden(ms)[0] || null;
-  } catch { return null; }
-}
-async function preguntarGemini(sistema, hist, key = CFG.geminiKey) {
-  const body = { systemInstruction: { parts: [{ text: sistema }] }, contents: hist.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: { temperature: 0.2 } };
-  let modelo = modeloActivo || CFG.geminiModelo || 'gemini-flash-latest';
-  let res = await llamarGemini(modelo, body, key);
-  if (res.status === 404) {
-    const alt = await descubrirModelo(key);
-    if (alt && alt !== modelo) { modelo = alt; res = await llamarGemini(modelo, body, key); }
-  }
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const m = j.error?.message || '';
-    console.error('Gemini respondió', res.status, j);
-    if ((res.status === 400 && /api key/i.test(m)) || res.status === 401) throw new Error('Google no aceptó la clave de Gemini. Revisa que esté completa (sin espacios) en ⚙️ Ajustes.');
-    if (res.status === 403) throw new Error('La clave de Gemini no tiene permiso. Revisa que esté activa en AI Studio.');
-    if (res.status === 429) throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espera un minuto e inténtalo de nuevo.');
-    throw new Error('Gemini respondió con error ' + res.status + (m ? ': ' + m : '.'));
-  }
-  modeloActivo = modelo;
-  const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
-  if (!txt) throw new Error(j.promptFeedback?.blockReason ? 'Gemini no respondió (' + j.promptFeedback.blockReason + ').' : 'Gemini no devolvió respuesta. Intenta reformular la pregunta.');
-  return { txt, modelo };
-}
-
-// Respaldo sin IA: busca palabras en acuerdos, desarrollo y transcripciones
-function buscarLocal(pregunta, lista) {
-  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const VACIAS = new Set('que como cual cuales cuando donde quien quienes cuanto cuanta cuantos cuantas para por con sin sobre los las del una uno unos unas hay fue fueron son esta este estos estas ese esa eso entre desde hasta tiene tienen tuvo hizo dijo segun algo todo todos todas mas muy pero porque sea ser han habia ultima ultimo asamblea reunion reuniones acta actas'.split(' '));
-  const terms = [...new Set(norm(pregunta).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !VACIAS.has(w)))].map(w => w.length > 5 ? w.slice(0, 5) : w);
-  if (!terms.length) return null;
-  const hits = [];
-  const evaluar = (texto, donde, r, peso) => { const n = norm(texto); const sc = terms.filter(t => n.includes(t)).length; if (sc) hits.push({ sc: sc * peso, texto, donde, r }); };
+function fragmentos(lista) {
+  const docs = [];
   for (const r of lista) {
-    const orden = lineas(r.ordenTxt);
-    r.acuerdos.forEach((a, i) => a.texto && evaluar(a.texto, 'acuerdo ' + ordinal(i + 1), r, 3));
-    orden.forEach((o, i) => r.desarrollo[i] && evaluar(r.desarrollo[i], 'desarrollo, punto ' + (i + 1), r, 2));
-    r.segs.forEach(s => evaluar((s.habla ? s.habla + ': ' : '') + s.texto, 'transcripción ' + fmtT(s.t), r, 1));
+    const orden = lineas(r.ordenTxt), cab = `Asamblea ${r.tipo || ''} del ${fechaCorta(r.fecha)}`;
+    r.acuerdos.forEach((a, i) => a.texto && docs.push({ r, peso: 1.6, txt: `[${cab}] Acuerdo ${ordinal(i + 1)}: ${a.texto}` }));
+    orden.forEach((o, i) => { const t = lineas(r.desarrollo[i]).join(' '); if (t) docs.push({ r, peso: 1.3, txt: `[${cab}] Punto ${i + 1} (${o}): ${t}` }); });
+    let buf = '', pt = null, t0 = 0;
+    const cerrar = () => { if (buf.trim()) docs.push({ r, peso: 1, tx: true, txt: `[${cab}, transcripción ${fmtT(t0)}, punto ${pt + 1}${orden[pt] ? ' ' + orden[pt] : ''}] ${buf.trim()}` }); buf = ''; };
+    for (const s of r.segs) { if (s.punto !== pt || buf.length > 600) { cerrar(); pt = s.punto; t0 = s.t; } buf += (s.habla ? s.habla + ': ' : '') + s.texto + ' '; }
+    cerrar();
   }
-  hits.sort((a, b) => b.sc - a.sc || (b.r.fecha || '').localeCompare(a.r.fecha || ''));
-  return hits.slice(0, 8);
+  return docs;
+}
+function recuperar(pregunta, lista, presupuesto) {
+  const partes = []; let usado = 0;
+  const cabe = t => usado + t.length + 2 <= presupuesto;
+  const agregar = t => { if (!cabe(t)) return false; partes.push(t); usado += t.length + 2; return true; };
+  const q = normTxt(pregunta);
+  const recientes = [...lista].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  agregar(`Reuniones registradas: ${lista.length}${lista.length ? ' — ' + recientes.slice(0, 15).map(r => `${fechaCorta(r.fecha)} (${r.tipo || 'asamblea'}, ${r.acuerdos.filter(a => a.texto).length} acuerdos)`).join('; ') : ''}`);
+  // 1) Fichas completas: la reunión elegida, las fechas mencionadas o la última si se pregunta por ella
+  const fichas = new Set();
+  if (lista.length === 1) fichas.add(lista[0]);
+  lista.forEach(r => { if (mencionaFecha(q, r.fecha)) fichas.add(r); });
+  if (/\b(ultim|reciente|pasad|anterior|ayer|hoy)/.test(q) && recientes[0]) fichas.add(recientes[0]);
+  fichas.forEach(r => agregar(fichaReunion(r)));
+  // 2) Fragmentos más parecidos a la pregunta (BM25)
+  const qt = [...new Set(tokens(pregunta))];
+  const docs = fragmentos(lista).filter(d => d.tx || !fichas.has(d.r));
+  if (qt.length && docs.length) {
+    const toks = docs.map(d => tokens(d.txt)), N = docs.length, prom = toks.reduce((s, t) => s + t.length, 0) / N || 1;
+    const df = Object.fromEntries(qt.map(t => [t, toks.filter(x => x.includes(t)).length]));
+    const puntaje = docs.map((d, i) => {
+      let sc = 0;
+      for (const t of qt) { const f = toks[i].filter(x => x === t).length; if (!f) continue; const idf = Math.log(1 + (N - df[t] + 0.5) / (df[t] + 0.5)); sc += idf * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * toks[i].length / prom)); }
+      return { d, sc: sc * d.peso };
+    }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc);
+    for (const { d } of puntaje) { agregar(d.txt); if (usado > presupuesto * 0.95) break; }
+  }
+  // 3) Con el espacio que sobre: fichas de las reuniones más recientes
+  for (const r of recientes) { if (fichas.has(r)) continue; if (!agregar(fichaReunion(r))) break; }
+  return partes.join('\n\n');
+}
+
+// Respaldo sin IA: muestra los fragmentos más parecidos
+function buscarLocal(pregunta, lista) {
+  const qt = [...new Set(tokens(pregunta))];
+  if (!qt.length) return null;
+  const hits = [];
+  for (const d of fragmentos(lista)) { const t = tokens(d.txt); const sc = qt.filter(x => t.includes(x)).length; if (sc) hits.push({ sc: sc * d.peso, d }); }
+  hits.sort((a, b) => b.sc - a.sc || (b.d.r.fecha || '').localeCompare(a.d.r.fecha || ''));
+  return hits.slice(0, 8).map(h => h.d.txt);
+}
+function respuestaBusqueda(q, lista, aviso) {
+  if (!lista.length) return 'Todavía no hay reuniones registradas para consultar.';
+  const hits = buscarLocal(q, lista);
+  if (!hits) return (aviso || '') + 'Escribe palabras clave más específicas, por ejemplo: “convivio aportación” o “paro diciembre”.';
+  if (!hits.length) return (aviso || '') + 'No encontré esas palabras en las actas. Prueba con otras palabras.';
+  return (aviso || '') + 'Encontré esto en las actas:\n' + hits.map(h => '- ' + (h.length > 300 ? h.slice(0, 300) + '…' : h)).join('\n');
 }
 
 async function enviarPregunta() {
@@ -1671,45 +1814,41 @@ async function enviarPregunta() {
   agregarMsg('user', q);
   const espera = agregarMsg('bot cargando', 'Revisando las actas…');
   const t0 = Date.now();
-  const reloj = setInterval(() => { espera.textContent = (CFG.geminiKey ? 'Gemini está pensando… ' : 'Buscando… ') + Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
+  let lista = [];
   try {
-    const lista = await cargarDatosChat();
-    if (!lista.length && !CFG.geminiKey) { espera.remove(); agregarMsg('bot', 'Todavía no hay reuniones registradas para consultar.'); return; }
-    if (CFG.geminiKey) {
-      const { txt: ctx, recortado } = construirContexto(lista);
-      const sistema = `Eres el asistente de consulta de las actas de la ${CFG.delegacion || 'delegación sindical'}. Respondes en español de México, de forma clara y breve, SOLO con la información de las reuniones que aparece abajo (datos, orden del día, desarrollo, acuerdos, firmantes y transcripciones).
+    lista = await cargarDatosChat();
+    const d = CHAT.diag || await refrescarChatIA();
+    if (d.tipo === 'busqueda' || !d.listo) {
+      espera.remove();
+      agregarMsg('bot', respuestaBusqueda(q, lista), 'Búsqueda por palabras (sin IA)');
+      return;
+    }
+    const contexto = recuperar(q, lista, presupuestoContexto(d));
+    const sistema = `Eres el asistente de consulta de las actas de la ${CFG.delegacion || 'delegación sindical'}. Responde en español de México, breve y claro, usando SOLO la información de las actas que aparece abajo.
 Reglas:
-1. Si la respuesta no está en las actas, dilo con claridad. No inventes nombres, cifras, fechas ni acuerdos.
-2. Cuando cites algo, indica la fecha de la reunión y, si es un acuerdo, su número (ejemplo: "Asamblea del 08/12/2026, acuerdo SEGUNDO").
-3. Lo escrito en los acuerdos y el desarrollo tiene prioridad sobre la transcripción, que es automática y puede tener errores.
-4. Puedes usar listas con guiones y **negritas**. No uses tablas.
-Hoy es ${fechaCorta(hoyISO())}.${recortado ? '\nNota: por tamaño, se omitieron transcripciones de las reuniones más antiguas.' : ''}
+1. Si la respuesta no está en las actas, responde: "No encontré eso en las actas." No inventes nombres, cifras, fechas ni acuerdos.
+2. Cuando cites un acuerdo, di la fecha de la asamblea y su número (por ejemplo: acuerdo SEGUNDO de la asamblea del 08/12/2026).
+3. Los acuerdos y el desarrollo tienen prioridad sobre la transcripción, que es automática y puede tener errores.
+4. Puedes usar listas con guiones. No uses tablas.
+Hoy es ${fechaCorta(hoyISO())}.
 
 INFORMACIÓN DE LAS ACTAS:
-${ctx || "(Todavía no hay reuniones registradas en la app.)"}`;
-      CHAT.hist.push({ role: 'user', text: q });
-      try {
-        const { txt, modelo } = await preguntarGemini(sistema, CHAT.hist.slice(-12));
-        CHAT.hist.push({ role: 'model', text: txt });
-        espera.remove();
-        agregarMsg('bot', txt, `✓ Gemini (${modelo}) · ${lista.length} ${lista.length === 1 ? 'reunión consultada' : 'reuniones consultadas'} · ${Math.round((Date.now() - t0) / 1000)} s${recortado ? ' · sin algunas transcripciones antiguas' : ''}`);
-      } catch (e) {
-        CHAT.hist.pop();
-        throw e;
-      }
-    } else {
-      const hits = buscarLocal(q, lista);
-      espera.remove();
-      if (!hits) agregarMsg('bot', 'Escribe palabras clave más específicas, por ejemplo: “convivio aportación” o “paro diciembre”.');
-      else if (!hits.length) agregarMsg('bot', 'No encontré esas palabras en las actas. Prueba con otras palabras.');
-      else agregarMsg('bot', 'Encontré esto en las actas:\n' + hits.map(h => `- **${fechaCorta(h.r.fecha)} · ${h.donde}:** ${h.texto.length > 260 ? h.texto.slice(0, 260) + '…' : h.texto}`).join('\n'),
-        'Búsqueda por palabras (sin IA)');
-    }
+${contexto}`;
+    const historial = CHAT.hist.slice(-4).map(h => ({ role: h.role, text: h.text.length > 500 ? h.text.slice(0, 500) + '…' : h.text }));
+    let pintar = 0;
+    const txt = await generarLocal(d, sistema, historial, q,
+      parcial => { if (pintar) return; pintar = requestAnimationFrame(() => { pintar = 0; espera.className = 'msg bot'; espera.innerHTML = md(parcial); $('#chatMsgs').scrollTop = $('#chatMsgs').scrollHeight; }); },
+      (v, t) => { espera.textContent = `${t} ${Math.round(v * 100)}%`; });
+    cancelAnimationFrame(pintar);
+    if (!txt) throw new Error('La IA no devolvió respuesta.');
+    CHAT.hist.push({ role: 'user', text: q }, { role: 'model', text: txt });
+    espera.remove();
+    agregarMsg('bot', txt, `✓ IA local (${d.nombre}) · ${Math.round((Date.now() - t0) / 1000)} s · sin internet`);
   } catch (e) {
     espera.remove();
-    agregarMsg('bot err', e.message || String(e));
+    // Si la IA local falla, la app no se queda sin respuesta: usa la búsqueda
+    agregarMsg('bot', respuestaBusqueda(q, lista, `⚠️ ${errorIA(e)}\n\n`), 'Búsqueda por palabras (sin IA)');
   } finally {
-    clearInterval(reloj);
     CHAT.ocupado = false; $('#chatEnviar').disabled = false; $('#chatInput').focus();
   }
 }
