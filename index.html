@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f2b">
+<title>Actas Sindicales</title>
+<style>
+:root{
+  --vino:#7a1f2b; --vino2:#9b2c3a; --vino-s:#f5e9eb;
+  --bg:#f5f3f0; --card:#fff; --tx:#1f1d1b; --mut:#6b6560; --line:#e3ddd6;
+  --ok:#1f7a4d; --ok-s:#e5f3ec; --warn:#a35b00; --warn-s:#fdf1df; --err:#b3261e;
+  --r:14px; --sh:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;line-height:1.45;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+
+/* Barra superior */
+.top{position:sticky;top:0;z-index:20;background:var(--vino);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:20px;flex:none}
+.brand b{display:block;font-size:17px;letter-spacing:.2px}
+.brand small{display:block;opacity:.85;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:6px}
+.top-actions button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.top-actions button:hover{background:rgba(255,255,255,.24)}
+
+#banner{display:none;background:var(--warn-s);color:var(--warn);font-size:13.5px;padding:8px 16px;border-bottom:1px solid #f0dcbc}
+#banner.on{display:block}
+#banner.err{background:#fde8e6;color:var(--err);border-color:#f5c6c2}
+
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:16px}
+.firma{text-align:center;color:var(--mut);font-size:12px;padding:18px 0 calc(18px + env(safe-area-inset-bottom))}
+
+/* Tarjetas y formularios */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card h3{margin:0 0 10px;font-size:16px}
+.card .sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .full{grid-column:1/-1}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:600;color:#3d3935}
+label.f small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:15px;font-weight:400}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--vino2);outline-offset:0;border-color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:13.5px}
+
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--vino);color:#fff;font-size:15px}
+.btn:hover{background:var(--vino2)}
+.btn.sec{background:#fff;color:var(--vino);border:1.5px solid var(--vino)}
+.btn.sec:hover{background:var(--vino-s)}
+.btn.block{width:100%}
+.btn.big{padding:16px 20px;font-size:17px}
+.btn-s{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:13.5px;text-decoration:none;color:var(--tx);display:inline-flex;align-items:center;gap:4px}
+.btn-s:hover{border-color:var(--vino2);color:var(--vino)}
+.btn-s.peligro{color:var(--err);border-color:#efc9c5}
+.mini{border:0;background:transparent;border-radius:7px;padding:3px 6px;font-size:14px;opacity:.55}
+.mini:hover{opacity:1;background:var(--vino-s)}
+
+/* Lista de reuniones */
+.lista-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.lista-h h2{margin:0;font-size:20px}
+.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid transparent;border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin-bottom:10px}
+.item:hover{border-color:var(--vino2)}
+.item-t{font-weight:700;font-size:16px}
+.item-m{color:var(--mut);font-size:14px;margin:2px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{background:var(--bg);border-radius:20px;padding:3px 10px;font-size:12.5px;color:#4a4540}
+.vacio{text-align:center;color:var(--mut);padding:40px 10px}
+
+/* Reunión */
+.r-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.r-head h2{margin:0;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#estadoGuardado{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.tabs{display:flex;gap:4px;background:#e9e4de;padding:4px;border-radius:12px;margin-bottom:14px;position:sticky;top:60px;z-index:10}
+.tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 6px;font-weight:600;font-size:14.5px;color:#5a544e}
+.tabs button.on{background:#fff;color:var(--vino);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tabs .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d22;margin-left:5px;vertical-align:middle;animation:lat 1s infinite}
+@keyframes lat{50%{opacity:.2}}
+
+/* Grabadora */
+.grab{text-align:center}
+.pill{display:inline-block;padding:5px 12px;border-radius:20px;font-size:13.5px;font-weight:600;background:#eee;color:#555}
+.pill.grabando{background:#fde3e3;color:#c41d1d}
+.pill.pausado{background:var(--warn-s);color:var(--warn)}
+.pill.deteniendo{background:#e8eefc;color:#2b4fa8}
+#reloj{font-size:54px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:8px 0 6px}
+.medidor{height:8px;background:#eee;border-radius:6px;overflow:hidden;max-width:360px;margin:0 auto 18px}
+#nivel{height:100%;width:0;background:linear-gradient(90deg,#2e9e5b,#e0b324,#d33);transition:width .08s}
+.controles{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.mic{display:flex;align-items:center;gap:10px;border:0;border-radius:40px;padding:16px 28px;font-size:18px;font-weight:700;background:var(--vino);color:#fff;box-shadow:0 4px 14px rgba(122,31,43,.35)}
+.mic .ico{font-size:22px}
+.mic.grabando{background:#c41d1d;animation:pulso 1.6s infinite}
+.mic.pausado{background:var(--ok)}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(196,29,29,.45)}70%{box-shadow:0 0 0 16px rgba(196,29,29,0)}100%{box-shadow:0 0 0 0 rgba(196,29,29,0)}}
+.fin{border:1.5px solid var(--line);background:#fff;border-radius:40px;padding:14px 22px;font-size:16px;font-weight:600}
+.opc{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:#4a4540}
+.aviso{margin-top:12px;font-size:13.5px;background:var(--warn-s);color:var(--warn);border-radius:10px;padding:8px 12px;text-align:left}
+.aviso:empty{display:none}
+
+.ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:600px){.ctx{grid-template-columns:1fr}}
+.ctx .row select{flex:1}
+.acciones-vivo{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.acciones-vivo .btn-s{padding:9px 13px;font-size:14px}
+#vivo{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:#fcfbfa}
+.seg{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:7px 4px;border-bottom:1px solid #f0ebe5;align-items:start}
+.seg:last-of-type{border-bottom:0}
+.seg-t{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mut);padding-top:2px}
+.seg-x{font-size:15px}
+.seg-b{display:flex;gap:2px}
+.div-punto{font-size:12.5px;font-weight:700;color:var(--vino);background:var(--vino-s);border-radius:8px;padding:5px 10px;margin:8px 0 4px}
+.interim{color:#8a847e;font-style:italic;padding:6px 4px;font-size:15px}
+.interim:empty{display:none}
+.vacio-tx{text-align:center;padding:30px 10px}
+
+.aud{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.aud-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.aud audio{width:100%;margin:4px 0 6px;height:38px}
+.tag{font-size:12px;border-radius:20px;padding:2px 9px;font-weight:600}
+.tag.ok{background:var(--ok-s);color:var(--ok)}
+.tag.warn{background:var(--warn-s);color:var(--warn)}
+.prog{height:6px;border-radius:4px;background:#eee;overflow:hidden;margin:2px 0 6px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+
+/* Acta */
+.punto{margin-bottom:14px}
+.punto>label{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}
+.punto .btn-s{margin-top:6px}
+.acu{display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:10px;align-items:start}
+.acu .ord{grid-column:1/-1;font-weight:700;font-size:13px;color:var(--vino);letter-spacing:.3px}
+.acu textarea{min-height:60px}
+.acu-btns{display:flex;flex-direction:column;gap:3px}
+.acu-btns button{border:1px solid var(--line);background:#fff;border-radius:7px;width:32px;height:28px;font-size:12px}
+.fir{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:8px}
+@media(max-width:600px){.fir{grid-template-columns:1fr auto}.fir input:nth-child(2){grid-column:1}}
+.fir button{border:1px solid var(--line);background:#fff;border-radius:8px;width:38px}
+.word-box{background:linear-gradient(135deg,#7a1f2b,#5c1520);color:#fff}
+.word-box .sub{color:#f3dfe2}
+.word-box .btn{background:#fff;color:var(--vino)}
+.word-box label{color:#fff;font-size:14.5px;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+
+/* Modal y avisos */
+.modal{position:fixed;inset:0;background:rgba(20,15,12,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.modal.hidden{display:none}
+.modal-c{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:520px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-c h3{margin:0 0 4px}
+.modal-c textarea{min-height:130px;margin:10px 0}
+.modal-c .row{justify-content:flex-end}
+#mBorrar{margin-right:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#2a2522;color:#fff;padding:11px 18px;border-radius:12px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{background:var(--ok)}
+#toast.err{background:var(--err)}
+
+.login{max-width:400px;margin:30px auto}
+.login .logo-g{font-size:44px;text-align:center}
+.login h2{text-align:center}
+.login .sub{text-align:center}
+.login form{display:flex;flex-direction:column;gap:12px}
+#loginErr{color:var(--err);font-size:14px;text-align:center;min-height:1em}
+details.ayuda{font-size:14px;color:#4a4540}
+details.ayuda summary{cursor:pointer;font-weight:600;color:var(--vino)}
+details.ayuda ul{padding-left:20px;margin:8px 0}
+
+/* Chat */
+.lista-h .row{gap:8px}
+.chat-card{display:flex;flex-direction:column;gap:12px}
+.chat-top{align-items:flex-end}
+.chat-top label.f{flex:1;min-width:200px}
+.chat-top .opc2{display:flex;gap:6px;align-items:center;font-size:14px;color:#4a4540;padding-bottom:10px}
+#chatMsgs{min-height:260px;max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.5;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--vino);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:#f3efea;border-bottom-left-radius:4px}
+.msg.bot ul{margin:6px 0;padding-left:20px}
+.msg.bot p{margin:0 0 6px}
+.msg.bot p:last-child{margin:0}
+.msg.err{background:#fde8e6;color:var(--err)}
+.msg .meta{font-size:12px;color:var(--mut);margin-top:6px}
+.msg.cargando{color:var(--mut);font-style:italic}
+.sugerencias{display:flex;gap:6px;flex-wrap:wrap}
+.sugerencias button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13.5px}
+.sugerencias button:hover{border-color:var(--vino2);color:var(--vino)}
+.chat-in{display:flex;gap:8px;align-items:flex-end}
+.chat-in textarea{min-height:46px;max-height:160px;flex:1}
+.clave{display:flex;gap:6px}
+.clave input{flex:1}
+
+/* Editor del orden del día */
+.op{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.op .n{font-weight:700;color:var(--vino);text-align:right}
+.op .acu-btns{flex-direction:row}
+.orden-add{display:flex;gap:6px;margin-top:8px}
+.orden-add input{flex:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">🎙️</div>
+    <div><b>Actas Sindicales</b><small id="brandSub">Delegación D-2-104</small></div>
+  </div>
+  <div class="top-actions">
+    <button id="btnAjustes" hidden title="Ajustes">⚙️ Ajustes</button>
+    <button id="btnSalir" hidden>Salir</button>
+  </div>
+</header>
+<div id="banner"></div>
+
+<main>
+  <!-- ============ LOGIN ============ -->
+  <section id="vLogin" class="view" hidden>
+    <div class="card login">
+      <div class="logo-g">🎙️</div>
+      <h2>Actas Sindicales</h2>
+      <p class="sub">Inicia sesión con la cuenta que te dio la comisión.</p>
+      <form id="formLogin">
+        <label class="f">Correo<input type="email" id="lgEmail" autocomplete="username" required></label>
+        <label class="f">Contraseña<input type="password" id="lgPass" autocomplete="current-password" required></label>
+        <button class="btn block" type="submit">Entrar</button>
+        <div id="loginErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ LISTA ============ -->
+  <section id="vLista" class="view" hidden>
+    <div class="lista-h">
+      <h2>Reuniones</h2>
+      <div class="row">
+        <button class="btn sec" id="btnChat">💬 Preguntar</button>
+        <button class="btn" id="btnNueva">＋ Nueva reunión</button>
+      </div>
+    </div>
+    <div id="listaReuniones"></div>
+  </section>
+
+  <!-- ============ REUNIÓN ============ -->
+  <section id="vReunion" class="view" hidden>
+    <div class="r-head">
+      <button class="btn-s" id="btnVolver">← Reuniones</button>
+      <h2 id="rTitulo">Reunión</h2>
+      <span id="estadoGuardado"></span>
+      <button class="btn-s" id="btnChatReunion" title="Preguntar sobre esta reunión">💬</button>
+    </div>
+    <nav class="tabs">
+      <button data-tab="datos">📋 Datos</button>
+      <button data-tab="grabar">🎙 Grabar<span class="dot" id="dotRec" hidden></span></button>
+      <button data-tab="acta">📄 Acta</button>
+    </nav>
+
+    <!-- Datos -->
+    <div id="tab-datos" class="tab">
+      <div class="card">
+        <h3>Datos de la asamblea</h3>
+        <div class="grid">
+          <label class="f full">Tipo de asamblea
+            <input type="text" data-f="tipo" list="tiposAsamblea">
+            <datalist id="tiposAsamblea">
+              <option value="Delegacional Ordinaria"><option value="Delegacional Extraordinaria">
+              <option value="Informativa"><option value="De Trabajo">
+            </datalist>
+          </label>
+          <label class="f">Fecha<input type="date" data-f="fecha"></label>
+          <label class="f">Hora de inicio<input type="time" data-f="horaInicio"></label>
+          <label class="f">Lugar (localidad y municipio)<input type="text" data-f="lugar" placeholder="Ej. Santa Cruz Xoxocotlán, Oaxaca"></label>
+          <label class="f">Sede (dónde se reúnen)<input type="text" data-f="sede" placeholder="Ej. la biblioteca de la escuela"></label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Orden del día</h3>
+        <p class="sub">Arma los puntos de la reunión. Durante la grabación podrás indicar en qué punto van.</p>
+        <div id="ordenLista"></div>
+        <form class="orden-add" id="formOrden">
+          <input type="text" id="ordenNuevo" placeholder="Escribe un punto nuevo…">
+          <button class="btn-s" type="submit">＋ Agregar</button>
+        </form>
+        <div class="mut" style="margin:10px 0 6px">Puntos frecuentes (toca para agregar):</div>
+        <div class="sugerencias" id="ordenSug"></div>
+        <div class="row" style="margin-top:12px"><button class="btn-s" id="btnOrdenDef">↺ Usar el orden predeterminado</button></div>
+        <div class="aviso" id="avisoOrden"></div>
+      </div>
+      <div class="card">
+        <h3>📄 Convocatoria con orden del día</h3>
+        <p class="sub">Documento de Word para avisar la reunión: fecha, hora, sede y los puntos a tratar, con firma de quien convoca.</p>
+        <div class="grid">
+          <label class="f">Convoca (nombre)<input type="text" data-f="convocaNombre" placeholder="Nombre de quien firma"></label>
+          <label class="f">Cargo<input type="text" data-f="convocaCargo" placeholder="Secretario(a) General"></label>
+          <label class="f">Fecha de emisión<input type="date" data-f="fechaEmision"></label>
+          <label class="f full">Avisos al final <small>Opcional. Un párrafo por renglón.</small><textarea data-f="convocaNotas" rows="2"></textarea></label>
+        </div>
+        <button class="btn block" id="btnOrdenWord" style="margin-top:14px">📄 Descargar orden del día en Word</button>
+      </div>
+      <div class="card">
+        <h3>Asistencia</h3>
+        <p class="sub">Escribe un nombre por renglón (opcional). Se usa para indicar quién habla y para la lista de asistencia del Word.</p>
+        <textarea data-f="asistentesTxt" rows="6" placeholder="Prof. Juan Pérez López&#10;Profra. María López García"></textarea>
+        <div class="grid" style="margin-top:12px">
+          <label class="f">Número de asistentes <small>Si lo dejas vacío, se cuentan los nombres.</small><input type="number" min="0" data-f="numAsistentes" id="numAsis"></label>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <button class="btn" data-ir="grabar">Ir a grabar →</button>
+        <button class="btn-s peligro" id="btnEliminar">🗑 Eliminar reunión</button>
+      </div>
+    </div>
+
+    <!-- Grabar -->
+    <div id="tab-grabar" class="tab" hidden>
+      <div class="card grab">
+        <span id="estadoRec" class="pill inactivo">Micrófono apagado</span>
+        <div id="reloj">00:00:00</div>
+        <div class="medidor"><div id="nivel"></div></div>
+        <div class="controles">
+          <button id="btnMic" class="mic inactivo"><span class="ico">🎙</span><span>Iniciar grabación</span></button>
+          <button id="btnFin" class="fin" disabled>⏹ Terminar</button>
+        </div>
+        <label class="opc"><input type="checkbox" id="chkTranscribir" checked> Transcribir en vivo (dictado de Chrome)</label>
+        <div class="aviso" id="avisoDictado"></div>
+      </div>
+
+      <div class="card">
+        <div class="ctx">
+          <label class="f">Punto del orden del día
+            <div class="row"><select id="puntoSel"></select><button class="btn-s" id="btnSigPunto" title="Pasar al siguiente punto">Siguiente ▸</button></div>
+          </label>
+          <label class="f">Quién tiene la palabra
+            <select id="hablaSel"></select>
+          </label>
+        </div>
+        <div class="acciones-vivo">
+          <button class="btn-s" id="btnAcuerdo">📌 Registrar acuerdo</button>
+          <button class="btn-s" id="btnNota">✍️ Escribir nota</button>
+        </div>
+        <div id="vivo"></div>
+        <p class="mut" style="margin:8px 2px 0">Toca 📌 en cualquier fragmento para convertirlo en acuerdo, o ✏️ para corregirlo.</p>
+      </div>
+
+      <div class="card">
+        <h3>Audios de esta reunión</h3>
+        <div id="audios"></div>
+      </div>
+    </div>
+
+    <!-- Acta -->
+    <div id="tab-acta" class="tab" hidden>
+      <div class="card">
+        <h3>Cierre</h3>
+        <div class="grid">
+          <label class="f">Hora de clausura
+            <div class="row"><input type="time" data-f="horaCierre" style="flex:1"><button class="btn-s" id="btnHoraAhora">Ahora</button></div>
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Desarrollo por punto</h3>
+        <p class="sub">Redacta lo que se trató en cada punto. Con “Insertar lo dicho” se copia la transcripción de ese punto para que la resumas.</p>
+        <div id="desarrollo"></div>
+      </div>
+      <div class="card">
+        <h3>Acuerdos</h3>
+        <p class="sub">Se numeran solos (PRIMERO, SEGUNDO…). Deja cada uno claro y completo.</p>
+        <div id="acuerdos"></div>
+        <button class="btn-s" id="btnAddAcuerdo">＋ Agregar acuerdo</button>
+      </div>
+      <div class="card">
+        <h3>Firmas</h3>
+        <p class="sub">Nombre y cargo de quienes firman el acta.</p>
+        <div id="firmantes"></div>
+        <div class="row">
+          <button class="btn-s" id="btnAddFirma">＋ Agregar firmante</button>
+          <button class="btn-s" id="btnFirmasCfg">↺ Usar los de Ajustes</button>
+        </div>
+      </div>
+      <div class="card word-box">
+        <h3>Documento de Word</h3>
+        <p class="sub">Acta de acuerdos con encabezado de la delegación, firmas, lista de asistencia y la transcripción como anexo.</p>
+        <label><input type="checkbox" id="chkAnexo" checked> Incluir la transcripción completa como anexo</label>
+        <button class="btn block big" id="btnWord">📄 Descargar acta en Word</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CHAT ============ -->
+  <section id="vChat" class="view" hidden>
+    <div class="r-head">
+      <button class="btn-s" id="btnVolverChat">← Volver</button>
+      <h2>Preguntar a las actas</h2>
+      <button class="btn-s" id="btnChatNuevo" title="Empezar de nuevo">↺ Nueva conversación</button>
+    </div>
+    <div class="card chat-card">
+      <div class="row chat-top">
+        <label class="f">Buscar en<select id="chatAlcance"></select></label>
+        <label class="opc2"><input type="checkbox" id="chatTx" checked> Incluir transcripciones</label>
+      </div>
+      <div id="chatMsgs"></div>
+      <div class="sugerencias" id="chatSug"></div>
+      <form id="chatForm" class="chat-in">
+        <textarea id="chatInput" rows="1" placeholder="Escribe tu pregunta…"></textarea>
+        <button class="btn" id="chatEnviar" type="submit">Enviar</button>
+      </form>
+      <div class="mut" id="chatModo"></div>
+    </div>
+  </section>
+
+  <!-- ============ AJUSTES ============ -->
+  <section id="vAjustes" class="view" hidden>
+    <div class="r-head">
+      <button class="btn-s" id="btnVolverAj">← Volver</button>
+      <h2>Ajustes de la delegación</h2>
+    </div>
+    <div class="card">
+      <div class="grid">
+        <label class="f full">Encabezado del acta <small>Un renglón por línea; aparece centrado arriba del Word.</small><textarea id="cfgEncabezado" rows="4"></textarea></label>
+        <label class="f full">Nombre de la delegación <small>Así aparece en el texto del acta.</small><input type="text" id="cfgDelegacion"></label>
+        <label class="f">Lugar predeterminado<input type="text" id="cfgLugar"></label>
+        <label class="f">Sede predeterminada<input type="text" id="cfgSede"></label>
+        <label class="f full">Lema <small>Aparece en la convocatoria, debajo de “Atentamente”. Déjalo vacío si no usan.</small><input type="text" id="cfgLema"></label>
+        <label class="f full">Firmantes predeterminados <small>Un renglón por persona: Nombre | Cargo</small><textarea id="cfgFirmantes" rows="4"></textarea></label>
+        <label class="f full">Orden del día predeterminado <small>Un punto por renglón.</small><textarea id="cfgOrden" rows="7"></textarea></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💬 Asistente de preguntas (IA)</h3>
+      <p class="sub">Para responder preguntas sobre las actas se usa Gemini, la IA de Google. Crea una clave gratis en
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> y pégala aquí.
+        La clave se guarda en Firebase y la pueden usar todos los usuarios autorizados. Sin clave, el chat solo busca palabras en las actas.</p>
+      <div class="grid">
+        <label class="f full">Clave de Gemini
+          <div class="clave"><input type="password" id="cfgGeminiKey" autocomplete="off" placeholder="AIza…"><button class="btn-s" type="button" id="btnVerClave">👁</button></div>
+        </label>
+        <label class="f">Modelo <small>Déjalo así salvo que Google lo cambie.</small><input type="text" id="cfgGeminiModelo" placeholder="gemini-flash-latest"></label>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="btnGuardarCfg">Guardar ajustes</button></div>
+    <div class="card">
+      <details class="ayuda">
+        <summary>Consejos para grabar mejor</summary>
+        <ul>
+          <li>Usa Google Chrome. El dictado necesita internet; el audio se graba aunque no haya.</li>
+          <li>Coloca el equipo cerca de quien habla, o usa un micrófono externo.</li>
+          <li>En celular, deja la pantalla encendida y no cambies de app mientras grabas.</li>
+          <li>En algunos Android no se puede grabar y dictar al mismo tiempo. Si el dictado falla, el audio se sigue guardando.</li>
+          <li>Avisa en la asamblea que la reunión se graba para levantar el acta.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="firma">powered by elprofe chan</footer>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-c">
+    <h3 id="mTitulo"></h3>
+    <div class="mut" id="mAyuda"></div>
+    <textarea id="mTexto"></textarea>
+    <div class="row">
+      <button class="btn-s peligro" id="mBorrar">🗑 Borrar</button>
+      <button class="btn-s" id="mCancel">Cancelar</button>
+      <button class="btn" id="mOk">Guardar</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- =====================================================================
+     GENERADOR DEL WORD (no depende de Firebase)
+     ===================================================================== -->
+<script id="acta-builder">
+(function (g) {
+  const pad = n => String(n).padStart(2, '0');
+  function fmtT(ms) { const s = Math.floor((ms || 0) / 1000); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); }
+  function lineas(s) { return String(s || '').split('\n').map(x => x.trim()).filter(Boolean); }
+
+  const U = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+  const DEC = ['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  function letras(n) { n = +n; if (n < 30) return U[n]; const d = Math.floor(n / 10), u = n % 10; return DEC[d] + (u ? ' y ' + U[u] : ''); }
+  function letrasAnio(y) { y = +y; if (y >= 2000 && y < 2100) { const r = y - 2000; return 'dos mil' + (r ? ' ' + letras(r) : ''); } return String(y); }
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  function fechaLarga(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    return { dia: d === 1 ? 'primero' : letras(d), mes: MESES[m - 1], anio: letrasAnio(y) };
+  }
+  function horaLetras(hm) {
+    if (!hm || !/^\d{1,2}:\d{2}/.test(hm)) return null;
+    const [h, mi] = hm.split(':').map(Number);
+    let txt = h === 1 ? 'la una hora' : 'las ' + letras(h) + ' horas';
+    if (mi) {
+      let w = letras(mi).replace(/veintiuno$/, 'veintiún').replace(/ y uno$/, ' y un').replace(/^uno$/, 'un');
+      txt += ' con ' + w + (mi === 1 ? ' minuto' : ' minutos');
+    }
+    return txt;
+  }
+  const ORD_U = ['','PRIMERO','SEGUNDO','TERCERO','CUARTO','QUINTO','SEXTO','SÉPTIMO','OCTAVO','NOVENO'];
+  const ORD_D = ['','DÉCIMO','VIGÉSIMO','TRIGÉSIMO','CUADRAGÉSIMO','QUINCUAGÉSIMO'];
+  function ordinal(n) { if (n < 1 || n > 59) return n + '.º'; const d = Math.floor(n / 10), u = n % 10; return [ORD_D[d], ORD_U[u]].filter(Boolean).join(' '); }
+
+  /** Construye el documento de Word del acta.
+   *  D = librería docx, a = reunión, cfg = ajustes, segs = transcripción ordenada */
+  function construirActa(D, a, cfg, segs, op) {
+    op = op || {};
+    const { Document, Paragraph, TextRun, AlignmentType, Table, TableRow, TableCell, WidthType,
+      BorderStyle, LevelFormat, Footer, PageNumber, ShadingType, HeightRule, VerticalAlign } = D;
+    const F = 'Arial', B = '__________', W = 9400, VINO = '7A1F2B';
+    const DXA = WidthType.DXA;
+    const T = (text, o) => new TextRun(Object.assign({ text: String(text == null ? '' : text), font: F }, o || {}));
+    const P = (children, o) => new Paragraph(Object.assign({ children: Array.isArray(children) ? children : [children], spacing: { after: 120, line: 300 } }, o || {}));
+    const tituloSec = txt => P(T(txt, { bold: true, size: 24, color: VINO }), { spacing: { before: 280, after: 120 }, keepNext: true });
+    const orden = lineas(a.ordenTxt);
+    const desarrollo = a.desarrollo || [];
+    const kids = [];
+
+    // Encabezado
+    lineas(cfg.encabezado).forEach((l, i) => kids.push(P(T(l, { bold: true, size: i === 0 ? 22 : 20 }), { alignment: AlignmentType.CENTER, spacing: { after: 0 } })));
+    kids.push(P(T(''), { spacing: { after: 160 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: VINO, space: 4 } } }));
+    kids.push(P(T('ACTA DE ACUERDOS', { bold: true, size: 32 }), { alignment: AlignmentType.CENTER, spacing: { before: 200, after: 40 } }));
+    if (a.tipo) kids.push(P(T(('Asamblea ' + a.tipo).toUpperCase(), { bold: true, size: 22, color: '555555' }), { alignment: AlignmentType.CENTER, spacing: { after: 280 } }));
+
+    // Apertura
+    const f = fechaLarga(a.fecha), h = horaLetras(a.horaInicio);
+    const asis = a.numAsistentes || lineas(a.asistentesTxt).length || '';
+    const apertura = 'En ' + (a.lugar || B) +
+      ', siendo ' + (h ? h + ' (' + a.horaInicio + ' h)' : 'las ' + B + ' horas') +
+      ' del día ' + (f ? f.dia + ' de ' + f.mes + ' de ' + f.anio : B) +
+      ', reunidos en ' + (a.sede || B) +
+      ', los trabajadores de la educación integrantes de la ' + (cfg.delegacion || 'Delegación') +
+      (asis ? ', con una asistencia de ' + asis + ' compañeras y compañeros,' : ',') +
+      ' se celebró la Asamblea ' + (a.tipo || '') + ' conforme al siguiente:';
+    kids.push(P(T(apertura), { alignment: AlignmentType.JUSTIFIED }));
+
+    // Orden del día
+    kids.push(tituloSec('ORDEN DEL DÍA'));
+    orden.forEach(o => kids.push(new Paragraph({ numbering: { reference: 'orden', level: 0 }, children: [T(o)], spacing: { after: 60, line: 280 } })));
+
+    // Desarrollo
+    if (orden.some((_, i) => lineas(desarrollo[i]).length)) {
+      kids.push(tituloSec('DESARROLLO DE LA ASAMBLEA'));
+      orden.forEach((o, i) => {
+        const ps = lineas(desarrollo[i]);
+        if (!ps.length) return;
+        kids.push(P(T((i + 1) + '. ' + o, { bold: true }), { keepNext: true, spacing: { before: 160, after: 60 } }));
+        ps.forEach(t => kids.push(P(T(t), { alignment: AlignmentType.JUSTIFIED })));
+      });
+    }
+
+    // Acuerdos
+    const acus = (a.acuerdos || []).map(x => ((x && x.texto) || '').trim()).filter(Boolean);
+    kids.push(tituloSec('ACUERDOS'));
+    if (acus.length) acus.forEach((t, i) => kids.push(P([T(ordinal(i + 1) + '. ', { bold: true }), T(t)], { alignment: AlignmentType.JUSTIFIED })));
+    else kids.push(P(T('(Sin acuerdos registrados)', { italics: true, color: '777777' })));
+
+    // Clausura
+    const hc = horaLetras(a.horaCierre);
+    kids.push(P(T('No habiendo otro asunto que tratar, se da por concluida la presente asamblea siendo ' +
+      (hc ? hc + ' (' + a.horaCierre + ' h)' : 'las ' + B + ' horas') +
+      ' del mismo día de su inicio, firmando para constancia quienes en ella intervinieron.'),
+      { alignment: AlignmentType.JUSTIFIED, spacing: { before: 240, after: 120, line: 300 } }));
+
+    // Firmas
+    const NB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const sinB = { top: NB, bottom: NB, left: NB, right: NB };
+    const firmas = (a.firmantes || []).filter(x => x && (x.nombre || x.cargo));
+    function bloqueFirma(fm, ancho) {
+      const sangria = ancho > 5000 ? 2400 : 450;
+      return [
+        P(T(''), { spacing: { before: 1000, after: 0 } }),
+        new Paragraph({ alignment: AlignmentType.CENTER, indent: { left: sangria, right: sangria }, spacing: { after: 0 },
+          border: { top: { style: BorderStyle.SINGLE, size: 6, color: '000000', space: 4 } }, children: [T(fm.nombre || '', { bold: true })] }),
+        P(T(fm.cargo || '', { size: 20 }), { alignment: AlignmentType.CENTER, spacing: { after: 120 } })
+      ];
+    }
+    if (firmas.length) {
+      kids.push(P(T('FIRMAS', { bold: true, color: VINO }), { alignment: AlignmentType.CENTER, spacing: { before: 360, after: 0 }, keepNext: true }));
+      const rows = [];
+      for (let i = 0; i < firmas.length; i += 2) {
+        if (firmas[i + 1]) {
+          rows.push(new TableRow({ cantSplit: true, children: [
+            new TableCell({ width: { size: W / 2, type: DXA }, borders: sinB, children: bloqueFirma(firmas[i], W / 2) }),
+            new TableCell({ width: { size: W / 2, type: DXA }, borders: sinB, children: bloqueFirma(firmas[i + 1], W / 2) })
+          ] }));
+        } else {
+          rows.push(new TableRow({ cantSplit: true, children: [
+            new TableCell({ width: { size: W, type: DXA }, columnSpan: 2, borders: sinB, children: bloqueFirma(firmas[i], W) })
+          ] }));
+        }
+      }
+      kids.push(new Table({ width: { size: W, type: DXA }, columnWidths: [W / 2, W / 2],
+        borders: { top: NB, bottom: NB, left: NB, right: NB, insideHorizontal: NB, insideVertical: NB }, rows }));
+    }
+
+    // Anexos
+    let nAnexo = 0;
+    const asistentes = lineas(a.asistentesTxt);
+    if (asistentes.length) {
+      nAnexo++;
+      kids.push(P(T('ANEXO ' + nAnexo + '. LISTA DE ASISTENCIA', { bold: true, size: 24, color: VINO }), { pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 200 } }));
+      const G = { style: BorderStyle.SINGLE, size: 4, color: '999999' };
+      const bord = { top: G, bottom: G, left: G, right: G };
+      const cols = [700, 5400, 3300];
+      const celda = (txt, i, head) => new TableCell({
+        width: { size: cols[i], type: DXA }, borders: bord, verticalAlign: VerticalAlign.CENTER,
+        shading: head ? { type: ShadingType.CLEAR, color: 'auto', fill: 'EADFE1' } : undefined,
+        margins: { left: 100, right: 100 },
+        children: [new Paragraph({ alignment: i === 0 ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { after: 0 }, children: [T(txt, { bold: !!head, size: 20 })] })]
+      });
+      const filas = [new TableRow({ tableHeader: true, children: ['No.', 'Nombre', 'Firma'].map((t, i) => celda(t, i, true)) })];
+      asistentes.forEach((n, k) => filas.push(new TableRow({ cantSplit: true, height: { value: 480, rule: HeightRule.ATLEAST }, children: [celda(String(k + 1), 0), celda(n, 1), celda('', 2)] })));
+      kids.push(new Table({ width: { size: W, type: DXA }, columnWidths: cols, rows: filas }));
+    }
+
+    if (op.anexoTranscripcion !== false && segs && segs.length) {
+      nAnexo++;
+      kids.push(P(T('ANEXO ' + nAnexo + '. TRANSCRIPCIÓN DE LA REUNIÓN', { bold: true, size: 24, color: VINO }), { pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 120 } }));
+      kids.push(P(T('Transcripción automática hecha con el dictado del navegador durante la reunión. Puede contener errores de reconocimiento; lo aprobado consta en el apartado de acuerdos del acta.', { italics: true, size: 18, color: '666666' }), { alignment: AlignmentType.JUSTIFIED, spacing: { after: 200 } }));
+      let ultimo = null;
+      segs.forEach(s => {
+        if (s.punto !== ultimo) {
+          ultimo = s.punto;
+          const nom = orden[s.punto] ? (s.punto + 1) + '. ' + orden[s.punto] : 'Sin punto asignado';
+          kids.push(P(T(nom, { bold: true, size: 20, color: VINO }), { keepNext: true, spacing: { before: 200, after: 60 } }));
+        }
+        const rs = [T('[' + fmtT(s.t) + ']  ', { size: 18, color: '888888' })];
+        if (s.habla) rs.push(T(s.habla + ': ', { bold: true, size: 20 }));
+        rs.push(T(s.texto, { size: 20 }));
+        kids.push(P(rs, { spacing: { after: 60, line: 276 } }));
+      });
+    }
+
+    const pie = (t) => T(t, { size: 16, color: '777777' });
+    return new Document({
+      creator: 'Actas Sindicales', title: 'Acta de acuerdos',
+      styles: { default: { document: { run: { font: F, size: 22 } } } },
+      numbering: { config: [{ reference: 'orden', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] }] },
+      sections: [{
+        properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1134, bottom: 1134, left: 1418, right: 1418 } } },
+        footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
+          pie((cfg.delegacion || '') + ' · Acta de acuerdos · Página '),
+          new TextRun({ children: [PageNumber.CURRENT], font: F, size: 16, color: '777777' }),
+          pie(' de '),
+          new TextRun({ children: [PageNumber.TOTAL_PAGES], font: F, size: 16, color: '777777' })
+        ] })] }) },
+        children: kids
+      }]
+    });
+  }
+
+  const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  function fechaConDia(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    return DIAS[new Date(y, m - 1, d).getDay()] + ' ' + d + ' de ' + MESES[m - 1] + ' de ' + y;
+  }
+  function fechaSimple(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [y, m, d] = iso.split('-').map(Number);
+    return d + ' de ' + MESES[m - 1] + ' de ' + y;
+  }
+
+  /** Convocatoria con orden del día (una hoja) */
+  function construirOrdenDia(D, a, cfg) {
+    const { Document, Paragraph, TextRun, AlignmentType, BorderStyle, LevelFormat, Footer } = D;
+    const F = 'Arial', B = '__________', VINO = '7A1F2B';
+    const T = (text, o) => new TextRun(Object.assign({ text: String(text == null ? '' : text), font: F }, o || {}));
+    const P = (children, o) => new Paragraph(Object.assign({ children: Array.isArray(children) ? children : [children], spacing: { after: 120, line: 300 } }, o || {}));
+    const orden = lineas(a.ordenTxt);
+    const kids = [];
+
+    lineas(cfg.encabezado).forEach((l, i) => kids.push(P(T(l, { bold: true, size: i === 0 ? 22 : 20 }), { alignment: AlignmentType.CENTER, spacing: { after: 0 } })));
+    kids.push(P(T(''), { spacing: { after: 160 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: VINO, space: 4 } } }));
+
+    const emision = fechaSimple(a.fechaEmision);
+    kids.push(P(T((a.lugar || B) + ', a ' + (emision || B) + '.'), { alignment: AlignmentType.RIGHT, spacing: { before: 120, after: 240 } }));
+    kids.push(P(T('CONVOCATORIA', { bold: true, size: 32 }), { alignment: AlignmentType.CENTER, spacing: { after: 40 } }));
+    if (a.tipo) kids.push(P(T(('Asamblea ' + a.tipo).toUpperCase(), { bold: true, size: 22, color: '555555' }), { alignment: AlignmentType.CENTER, spacing: { after: 280 } }));
+
+    kids.push(P(T('A las compañeras y compañeros trabajadores de la educación integrantes de la ' + (cfg.delegacion || 'Delegación') + ':', { bold: true }), { spacing: { after: 160 } }));
+    const fecha = fechaConDia(a.fecha);
+    kids.push(P(T('Por medio de la presente se les convoca a la Asamblea ' + (a.tipo || '') +
+      ' que se llevará a cabo el ' + (fecha || 'día ' + B) +
+      ', a las ' + (a.horaInicio || B) + ' horas, en ' + (a.sede || B) +
+      (a.lugar ? ', ' + a.lugar : '') + ', bajo el siguiente:'), { alignment: AlignmentType.JUSTIFIED, spacing: { after: 200, line: 320 } }));
+
+    kids.push(P(T('ORDEN DEL DÍA', { bold: true, size: 26, color: VINO }), { alignment: AlignmentType.CENTER, spacing: { before: 120, after: 160 } }));
+    if (orden.length) orden.forEach(o => kids.push(new Paragraph({ numbering: { reference: 'orden', level: 0 }, children: [T(o)], spacing: { after: 100, line: 300 } })));
+    else kids.push(P(T('(Sin puntos registrados)', { italics: true, color: '777777' })));
+
+    lineas(a.convocaNotas).forEach((n, i) => kids.push(P(T(n), { alignment: AlignmentType.JUSTIFIED, spacing: { before: i ? 0 : 280, after: 120, line: 300 } })));
+
+    kids.push(P(T('A T E N T A M E N T E', { bold: true }), { alignment: AlignmentType.CENTER, spacing: { before: 480, after: 60 }, keepNext: true }));
+    if (cfg.lema) kids.push(P(T(cfg.lema, { bold: true, italics: true }), { alignment: AlignmentType.CENTER, spacing: { after: 0 }, keepNext: true }));
+    kids.push(P(T(''), { spacing: { before: 900, after: 0 }, keepNext: true }));
+    kids.push(new Paragraph({ alignment: AlignmentType.CENTER, indent: { left: 2600, right: 2600 }, spacing: { after: 0 }, keepNext: true,
+      border: { top: { style: BorderStyle.SINGLE, size: 6, color: '000000', space: 4 } }, children: [T(a.convocaNombre || '', { bold: true })] }));
+    kids.push(P(T(a.convocaCargo || '', { size: 20 }), { alignment: AlignmentType.CENTER, spacing: { after: 0 } }));
+    if (cfg.delegacion) kids.push(P(T(cfg.delegacion, { size: 20 }), { alignment: AlignmentType.CENTER, spacing: { after: 0 } }));
+
+    return new Document({
+      creator: 'Actas Sindicales', title: 'Convocatoria y orden del día',
+      styles: { default: { document: { run: { font: F, size: 22 } } } },
+      numbering: { config: [{ reference: 'orden', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 900, hanging: 400 } } } }] }] },
+      sections: [{
+        properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1134, bottom: 1134, left: 1418, right: 1418 } } },
+        footers: { default: new Footer({ children: [P(T((cfg.delegacion || '') + ' · Convocatoria y orden del día', { size: 16, color: '777777' }), { alignment: AlignmentType.CENTER })] }) },
+        children: kids
+      }]
+    });
+  }
+
+  g.ActaWord = { construirActa, construirOrdenDia, fmtT, lineas, ordinal, letras, horaLetras, fechaLarga };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- =====================================================================
+     APLICACIÓN
+     ===================================================================== -->
+<script type="module">
+/* ────────────────────────────────────────────────────────────────────
+   1) PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE
+      (Consola de Firebase → Configuración del proyecto → Tus apps → Web)
+      Si lo dejas vacío, la app funciona en "modo local" (solo este navegador).
+   ──────────────────────────────────────────────────────────────────── */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBuKkfJvFNBuW1npSsD0hKs1UvO2guR5wQ",
+  authDomain: "delegacion-dii-104.firebaseapp.com",
+  databaseURL: "https://delegacion-dii-104-default-rtdb.firebaseio.com",
+  projectId: "delegacion-dii-104",
+  storageBucket: "delegacion-dii-104.firebasestorage.app",
+  messagingSenderId: "30413118124",
+  appId: "1:30413118124:web:008535ba85942feab41d09"
+};
+const FIREBASE_VERSION = "10.12.2";
+const DOCX_URL = "https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js";
+
+/* ────────────────────── utilidades ────────────────────── */
+const { fmtT, lineas, ordinal, construirActa, construirOrdenDia } = window.ActaWord;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const hoyISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const ahoraHM = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const mb = b => !b ? '' : b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const fechaCorta = iso => iso ? iso.split('-').reverse().join('/') : 'Sin fecha';
+const nuevoKey = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function toArr(v) { if (Array.isArray(v)) return v; const out = []; if (v && typeof v === 'object') for (const k in v) out[+k] = v[k]; return out; }
+
+let toastT;
+function toast(msg, tipo = '') { const t = $('#toast'); t.textContent = msg; t.className = 'on ' + tipo; clearTimeout(toastT); toastT = setTimeout(() => t.className = '', tipo === 'err' ? 5500 : 2800); }
+function banner(msg, err) { const b = $('#banner'); b.textContent = msg; b.className = msg ? 'on' + (err ? ' err' : '') : ''; }
+function descargar(blob, nombre) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+const limpiaNombre = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\-]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+
+const DEFAULT_CFG = {
+  encabezado: "SINDICATO NACIONAL DE TRABAJADORES DE LA EDUCACIÓN\nSECCIÓN 22\nDELEGACIÓN D-2-104",
+  delegacion: "Delegación D-2-104",
+  lugar: "",
+  sede: "",
+  lema: "¡UNIDOS Y ORGANIZADOS, VENCEREMOS!",
+  firmantesTxt: " | Secretario(a) General\n | Presidente(a) de Debates\n | Secretario(a) de Actas",
+  ordenTxt: "Pase de lista y verificación del quórum legal\nInstalación legal de la asamblea\nLectura y aprobación del orden del día\nLectura y aprobación del acta anterior\nInformación sindical\nAsuntos generales\nClausura de la asamblea"
+};
+const parseFirmantes = txt => lineas(txt).map(l => { const [n, c] = l.split('|'); return { nombre: (n || '').trim(), cargo: (c || '').trim() }; });
+
+/* ────────────────────── almacenamiento local (IndexedDB) para audios ────────────────────── */
+let IDB = null;
+function idbOpen() {
+  return new Promise(ok => {
+    if (!window.indexedDB) return ok();
+    const q = indexedDB.open('actas-sindicales', 1);
+    q.onupgradeneeded = () => { const d = q.result; d.createObjectStore('chunks', { keyPath: 'k' }).createIndex('pid', 'pid'); d.createObjectStore('partes', { keyPath: 'pid' }); };
+    q.onsuccess = () => { IDB = q.result; ok(); };
+    q.onerror = () => ok();
+  });
+}
+function idbTx(store, mode, fn) {
+  return new Promise((ok, err) => {
+    if (!IDB) return ok(null);
+    const t = IDB.transaction(store, mode); const r = fn(t.objectStore(store));
+    t.oncomplete = () => ok(r && r.result); t.onerror = () => err(t.error);
+  });
+}
+const idbPut = (st, v) => idbTx(st, 'readwrite', s => s.put(v));
+const idbGet = (st, k) => idbTx(st, 'readonly', s => s.get(k));
+const idbAll = st => idbTx(st, 'readonly', s => s.getAll());
+const idbDel = (st, k) => idbTx(st, 'readwrite', s => s.delete(k));
+const idbChunks = pid => idbTx('chunks', 'readonly', s => s.index('pid').getAll(pid));
+async function idbBorrarParte(pid) { const cs = (await idbChunks(pid)) || []; await idbTx('chunks', 'readwrite', s => { cs.forEach(c => s.delete(c.k)); }); await idbDel('partes', pid); }
+async function blobDeParte(p) { const cs = ((await idbChunks(p.pid)) || []).sort((a, b) => a.idx - b.idx); return new Blob(cs.map(c => c.blob), { type: p.mime }); }
+const extDe = mime => mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : 'webm';
+
+/* ────────────────────── capa de datos: local o Firebase ────────────────────── */
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const localStore = {
+  canUpload: false,
+  newId: () => nuevoKey('r'),
+  listReuniones: async () => lsGet('as_reuniones', {}),
+  getReunion: async id => lsGet('as_reuniones', {})[id] || null,
+  saveReunion: async (id, data) => { const all = lsGet('as_reuniones', {}); all[id] = { ...(all[id] || {}), ...data }; lsSet('as_reuniones', all); },
+  saveAudio: async () => {},
+  deleteReunion: async id => { const all = lsGet('as_reuniones', {}); delete all[id]; lsSet('as_reuniones', all); const s = lsGet('as_segs', {}); delete s[id]; lsSet('as_segs', s); },
+  getSegs: async id => lsGet('as_segs', {})[id] || {},
+  putSeg: async (id, k, seg) => { const s = lsGet('as_segs', {}); s[id] = s[id] || {}; if (seg) s[id][k] = seg; else delete s[id][k]; lsSet('as_segs', s); },
+  getConfig: async () => lsGet('as_config', null),
+  saveConfig: async c => lsSet('as_config', c)
+};
+
+async function crearFirebaseStore() {
+  const B = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}/`;
+  const [A, AU, D, S] = await Promise.all(['firebase-app', 'firebase-auth', 'firebase-database', 'firebase-storage'].map(n => import(B + n + '.js')));
+  const app = A.initializeApp(FIREBASE_CONFIG);
+  const auth = AU.getAuth(app), db = D.getDatabase(app), st = S.getStorage(app);
+  const r = p => D.ref(db, p);
+  const val = async p => (await D.get(r(p))).val();
+  return {
+    AU, auth, canUpload: true,
+    newId: () => D.push(r('reuniones')).key,
+    listReuniones: async () => (await val('reuniones')) || {},
+    getReunion: id => val('reuniones/' + id),
+    saveReunion: (id, data) => D.update(r('reuniones/' + id), data),
+    saveAudio: (id, pid, meta) => D.set(r(`reuniones/${id}/audios/${pid}`), meta),
+    deleteReunion: async id => {
+      const rr = await val('reuniones/' + id);
+      for (const a of Object.values(rr?.audios || {})) { try { await S.deleteObject(S.ref(st, a.path)); } catch { } }
+      await D.remove(r('transcripciones/' + id));
+      await D.remove(r('reuniones/' + id));
+    },
+    getSegs: async id => (await val('transcripciones/' + id)) || {},
+    putSeg: (id, k, seg) => D.set(r(`transcripciones/${id}/${k}`), seg),
+    getConfig: () => val('config'),
+    saveConfig: c => D.set(r('config'), c),
+    upload: (path, blob, mime, onProg) => new Promise((ok, err) => {
+      const task = S.uploadBytesResumable(S.ref(st, path), blob, { contentType: mime.split(';')[0] });
+      task.on('state_changed', sn => onProg && onProg(sn.totalBytes ? sn.bytesTransferred / sn.totalBytes * 100 : 0), err,
+        async () => ok(await S.getDownloadURL(task.snapshot.ref)));
+    })
+  };
+}
+
+/* ────────────────────── estado ────────────────────── */
+let store = null;
+let CFG = { ...DEFAULT_CFG };
+let RID = null, R = null, SEGS = {};
+let puntoActual = 0, hablaActual = '';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const G = { estado: 'inactivo', rid: null, stream: null, mr: null, pid: null, idx: 0, chunks: [], pending: Promise.resolve(), mime: '', acum: 0, inicio: 0, base: 0,
+  recog: null, recogQuiere: false, recogFatal: false, recogEspera: 300, wake: null, ctx: null, an: null, raf: 0, tick: 0, lastPunto: null };
+
+/* ────────────────────── vistas ────────────────────── */
+function show(v) { $$('.view').forEach(x => x.hidden = x.id !== v); window.scrollTo(0, 0); }
+function aplicarCfg() { $('#brandSub').textContent = CFG.delegacion || 'Actas de acuerdos'; }
+
+async function boot() {
+  await idbOpen();
+  if (FIREBASE_CONFIG.apiKey) {
+    try {
+      store = await crearFirebaseStore();
+    } catch (e) {
+      banner('No se pudo conectar con Firebase. Revisa tu internet y la configuración. (' + e.message + ')', true);
+      return;
+    }
+    store.AU.onAuthStateChanged(store.auth, async u => {
+      $('#btnSalir').hidden = !u; $('#btnAjustes').hidden = !u;
+      if (u) await entrar(); else show('vLogin');
+    });
+  } else {
+    store = localStore;
+    banner('Modo local: falta configurar Firebase. Los datos y audios se guardan solo en este navegador.');
+    $('#btnAjustes').hidden = false;
+    await entrar();
+  }
+}
+
+async function entrar() {
+  try {
+    CFG = { ...DEFAULT_CFG, ...((await store.getConfig()) || {}) };
+  } catch (e) {
+    if (String(e.message).toLowerCase().includes('permission')) {
+      banner('Tu correo no está autorizado para usar esta app. Pide al administrador que lo agregue en “permitidos”.', true);
+      return;
+    }
+    toast('No se pudieron leer los ajustes: ' + e.message, 'err');
+  }
+  aplicarCfg();
+  await renderLista();
+  show('vLista');
+}
+
+$('#formLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#loginErr').textContent = '';
+  try { await store.AU.signInWithEmailAndPassword(store.auth, $('#lgEmail').value.trim(), $('#lgPass').value); }
+  catch (er) {
+    const m = { 'auth/invalid-credential': 'Correo o contraseña incorrectos.', 'auth/wrong-password': 'Correo o contraseña incorrectos.', 'auth/user-not-found': 'Correo o contraseña incorrectos.',
+      'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.', 'auth/network-request-failed': 'Sin conexión a internet.', 'auth/invalid-email': 'El correo no es válido.' };
+    $('#loginErr').textContent = m[er.code] || er.message;
+  }
+});
+$('#btnSalir').onclick = async () => { if (G.estado !== 'inactivo') return toast('Termina la grabación antes de salir.', 'err'); await store.AU.signOut(store.auth); };
+
+/* ────────────────────── lista de reuniones ────────────────────── */
+async function renderLista() {
+  let all = {};
+  try { all = await store.listReuniones(); } catch (e) { toast('No se pudo leer la lista: ' + e.message, 'err'); }
+  const arr = Object.entries(all).map(([id, r]) => ({ id, ...r }))
+    .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.creado || 0) - (a.creado || 0));
+  $('#listaReuniones').innerHTML = arr.length ? arr.map(r => {
+    const nA = toArr(r.acuerdos).filter(x => x && x.texto).length, nAu = Object.keys(r.audios || {}).length;
+    return `<button class="item" data-id="${esc(r.id)}">
+      <div class="item-t">Asamblea ${esc(r.tipo || '')}</div>
+      <div class="item-m">${fechaCorta(r.fecha)}${r.horaInicio ? ' · ' + esc(r.horaInicio) + ' h' : ''}${r.sede ? ' · ' + esc(r.sede) : ''}</div>
+      <div class="chips"><span>📌 ${nA} acuerdo${nA === 1 ? '' : 's'}</span><span>🎙 ${nAu} audio${nAu === 1 ? '' : 's'} en la nube</span>${r.duracion ? `<span>⏱ ${fmtT(r.duracion)}</span>` : ''}</div>
+    </button>`;
+  }).join('') : '<p class="vacio">Aún no hay reuniones.<br>Crea la primera con “Nueva reunión”.</p>';
+}
+$('#listaReuniones').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) abrirReunion(b.dataset.id); });
+
+$('#btnNueva').onclick = async () => {
+  const id = store.newId();
+  const r = { tipo: 'Delegacional Ordinaria', fecha: hoyISO(), horaInicio: ahoraHM(), horaCierre: '', lugar: CFG.lugar || '', sede: CFG.sede || '',
+    asistentesTxt: '', numAsistentes: '', ordenTxt: CFG.ordenTxt || '', desarrollo: [], acuerdos: [], firmantes: parseFirmantes(CFG.firmantesTxt),
+    duracion: 0, creado: Date.now(), actualizado: Date.now(), ...convocaDefault() };
+  try { await store.saveReunion(id, r); } catch (e) { return toast('No se pudo crear: ' + e.message, 'err'); }
+  abrirReunion(id, 'datos');
+};
+
+/* ────────────────────── reunión ────────────────────── */
+function normalizar(r) {
+  r = r || {};
+  r.desarrollo = toArr(r.desarrollo).map(x => x || '');
+  r.acuerdos = toArr(r.acuerdos).filter(Boolean);
+  r.firmantes = toArr(r.firmantes).filter(Boolean);
+  r.audios = r.audios || {};
+  r.duracion = r.duracion || 0;
+  for (const [k, v] of Object.entries(convocaDefault())) if (r[k] === undefined) r[k] = v;
+  return r;
+}
+async function abrirReunion(id, tab = 'datos') {
+  try {
+    const r = await store.getReunion(id);
+    if (!r) { toast('La reunión ya no existe.', 'err'); return renderLista(); }
+    RID = id; R = normalizar(r); SEGS = (await store.getSegs(id)) || {};
+  } catch (e) { return toast('No se pudo abrir: ' + e.message, 'err'); }
+  puntoActual = 0; hablaActual = '';
+  $('#estadoGuardado').textContent = '';
+  renderReunion();
+  irTab(tab);
+  show('vReunion');
+  refrescarAudios();
+}
+function tituloReunion() { return `Asamblea ${R.tipo || ''} · ${fechaCorta(R.fecha)}`; }
+function renderReunion() {
+  $('#rTitulo').textContent = tituloReunion();
+  $$('#vReunion [data-f]').forEach(el => el.value = R[el.dataset.f] ?? '');
+  $('#numAsis').placeholder = lineas(R.asistentesTxt).length || '';
+  renderOrden(); renderSelectores(); renderTranscripcion(); renderDesarrollo(); renderAcuerdos(); renderFirmantes(); actualizarUI();
+}
+function irTab(t) {
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tab').forEach(x => x.hidden = x.id !== 'tab-' + t);
+}
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) irTab(b.dataset.tab); });
+$('[data-ir="grabar"]').onclick = () => { irTab('grabar'); window.scrollTo(0, 0); };
+$('#btnVolver').onclick = async () => { if (G.estado !== 'inactivo') return; await guardarYa(); RID = null; R = null; await renderLista(); show('vLista'); };
+
+// Guardado automático
+let saveT;
+function guardar() { $('#estadoGuardado').textContent = 'Guardando…'; clearTimeout(saveT); saveT = setTimeout(guardarYa, 700); }
+async function guardarYa() {
+  clearTimeout(saveT);
+  if (!RID || !R) return;
+  const { audios, ...resto } = R;
+  resto.actualizado = Date.now();
+  try { await store.saveReunion(RID, JSON.parse(JSON.stringify(resto))); $('#estadoGuardado').textContent = 'Guardado ✓'; }
+  catch (e) { $('#estadoGuardado').textContent = '⚠ Sin guardar'; toast('No se pudo guardar: ' + e.message, 'err'); }
+}
+$('#vReunion').addEventListener('input', e => {
+  const f = e.target.dataset.f;
+  if (f) {
+    R[f] = e.target.value;
+    if (f === 'ordenTxt' || f === 'asistentesTxt') { renderSelectores(); renderDesarrollo(); renderTranscripcion(); $('#numAsis').placeholder = lineas(R.asistentesTxt).length || ''; }
+    if (f === 'tipo' || f === 'fecha') $('#rTitulo').textContent = tituloReunion();
+    return guardar();
+  }
+  const d = e.target.dataset;
+  if (d.op !== undefined) { const o = ordenArr(); o[+d.op] = e.target.value.replace(/\n/g, ' '); R.ordenTxt = o.join('\n'); ordenCambio(false); return guardar(); }
+  if (d.dev !== undefined) { R.desarrollo[+d.dev] = e.target.value; return guardar(); }
+  if (d.acu !== undefined) { R.acuerdos[+d.acu].texto = e.target.value; return guardar(); }
+  if (d.fn !== undefined) { R.firmantes[+d.fn].nombre = e.target.value; return guardar(); }
+  if (d.fc !== undefined) { R.firmantes[+d.fc].cargo = e.target.value; return guardar(); }
+});
+
+$('#btnEliminar').onclick = async () => {
+  if (G.estado !== 'inactivo') return toast('Termina la grabación primero.', 'err');
+  if (!confirm('¿Eliminar esta reunión con su transcripción y audios? Esta acción no se puede deshacer.')) return;
+  try {
+    await store.deleteReunion(RID);
+    for (const p of ((await idbAll('partes')) || []).filter(p => p.rid === RID)) await idbBorrarParte(p.pid);
+    toast('Reunión eliminada', 'ok'); RID = null; R = null; await renderLista(); show('vLista');
+  } catch (e) { toast('No se pudo eliminar: ' + e.message, 'err'); }
+};
+
+/* ────────────────────── selectores de punto y orador ────────────────────── */
+function renderSelectores() {
+  const orden = lineas(R.ordenTxt);
+  if (puntoActual >= orden.length) puntoActual = Math.max(0, orden.length - 1);
+  $('#puntoSel').innerHTML = orden.length ? orden.map((o, i) => `<option value="${i}" ${i === puntoActual ? 'selected' : ''}>${i + 1}. ${esc(o)}</option>`).join('') : '<option value="0">(Sin orden del día)</option>';
+  const asis = lineas(R.asistentesTxt);
+  if (hablaActual && !asis.includes(hablaActual)) hablaActual = '';
+  $('#hablaSel').innerHTML = '<option value="">— Sin indicar —</option>' + asis.map(n => `<option ${n === hablaActual ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+$('#puntoSel').onchange = e => puntoActual = +e.target.value;
+$('#hablaSel').onchange = e => hablaActual = e.target.value;
+$('#btnSigPunto').onclick = () => { const n = lineas(R.ordenTxt).length; if (puntoActual < n - 1) { puntoActual++; $('#puntoSel').value = puntoActual; toast('Punto ' + (puntoActual + 1)); } };
+
+/* ────────────────────── transcripción ────────────────────── */
+const segsOrdenados = () => Object.entries(SEGS).filter(([, s]) => s && s.texto).map(([k, s]) => ({ k, ...s })).sort((a, b) => a.t - b.t);
+function nombrePunto(p) { const o = lineas(R.ordenTxt); return o[p] ? `${p + 1}. ${esc(o[p])}` : 'Sin punto asignado'; }
+function segHTML(k, s) {
+  return `<div class="seg" data-k="${k}"><span class="seg-t">${fmtT(s.t)}</span>
+    <div class="seg-x">${s.habla ? `<b>${esc(s.habla)}:</b> ` : ''}${esc(s.texto)}</div>
+    <div class="seg-b"><button class="mini" data-pin="${k}" title="Convertir en acuerdo">📌</button><button class="mini" data-edit="${k}" title="Corregir">✏️</button></div></div>`;
+}
+function renderTranscripcion() {
+  let ult = null, h = '';
+  for (const s of segsOrdenados()) { if (s.punto !== ult) { ult = s.punto; h += `<div class="div-punto">${nombrePunto(s.punto)}</div>`; } h += segHTML(s.k, s); }
+  G.lastPunto = ult;
+  const interim = $('#interim')?.textContent || '';
+  $('#vivo').innerHTML = (h || '<p class="mut vacio-tx">Aquí aparecerá lo que se diga en la reunión.</p>') + '<div id="interim" class="interim"></div>';
+  $('#interim').textContent = interim;
+}
+function cercaDelFinal() { const v = $('#vivo'); return v.scrollHeight - v.scrollTop - v.clientHeight < 80; }
+function appendSeg(k, s) {
+  const bajar = cercaDelFinal();
+  $('#vivo .vacio-tx')?.remove();
+  const it = $('#interim');
+  if (s.punto !== G.lastPunto) { it.insertAdjacentHTML('beforebegin', `<div class="div-punto">${nombrePunto(s.punto)}</div>`); G.lastPunto = s.punto; }
+  it.insertAdjacentHTML('beforebegin', segHTML(k, s));
+  if (bajar) $('#vivo').scrollTop = $('#vivo').scrollHeight;
+}
+function setInterim(t) { const bajar = cercaDelFinal(); $('#interim').textContent = t; if (bajar && t) $('#vivo').scrollTop = $('#vivo').scrollHeight; }
+
+function agregarSegmento(tx, tManual) {
+  if (!R) return;
+  tx = tx.trim(); if (!tx) return;
+  const texto = tx.charAt(0).toUpperCase() + tx.slice(1) + (/[.?!…:;]$/.test(tx) ? '' : '.');
+  const t = tManual ?? Math.max(0, msTotal() - 1500);
+  const k = nuevoKey('s');
+  const seg = { t, texto, punto: puntoActual, habla: hablaActual || '' };
+  const rid = G.rid || RID;
+  SEGS[k] = seg;
+  appendSeg(k, seg);
+  store.putSeg(rid, k, seg).catch(e => toast('No se guardó un fragmento: ' + e.message, 'err'));
+}
+
+$('#vivo').addEventListener('click', async e => {
+  const pin = e.target.closest('[data-pin]'), ed = e.target.closest('[data-edit]');
+  if (pin) {
+    const s = SEGS[pin.dataset.pin];
+    const v = await pedirTexto('Nuevo acuerdo', s.texto, { ayuda: 'Redacta el acuerdo tal como debe quedar en el acta.' });
+    if (v) { R.acuerdos.push({ texto: v, t: s.t }); renderAcuerdos(); guardar(); toast('Acuerdo ' + ordinal(R.acuerdos.length).toLowerCase() + ' registrado', 'ok'); }
+  }
+  if (ed) {
+    const k = ed.dataset.edit, s = SEGS[k];
+    const v = await pedirTexto('Corregir fragmento', s.texto, { borrar: true });
+    if (v === null) return;
+    if (v === '__BORRAR__' || !v) { delete SEGS[k]; await store.putSeg(RID, k, null); }
+    else { s.texto = v; await store.putSeg(RID, k, s); }
+    renderTranscripcion();
+  }
+});
+
+$('#btnAcuerdo').onclick = async () => {
+  const ult = segsOrdenados().slice(-2).map(s => s.texto).join(' ');
+  const previo = [ult, $('#interim').textContent].filter(Boolean).join(' ');
+  const t = msTotal();
+  const v = await pedirTexto('Registrar acuerdo', previo, { ayuda: 'Se sugiere lo último que se dijo. Edítalo para que quede como acuerdo.' });
+  if (v) { R.acuerdos.push({ texto: v, t }); renderAcuerdos(); guardar(); toast('Acuerdo ' + ordinal(R.acuerdos.length).toLowerCase() + ' registrado', 'ok'); }
+};
+$('#btnNota').onclick = async () => {
+  const t = msTotal();
+  const v = await pedirTexto('Escribir nota', '', { ayuda: 'Se agrega a la transcripción en el punto actual (útil si el dictado falla).' });
+  if (v) agregarSegmento(v, t);
+};
+
+/* ────────────────────── grabación ────────────────────── */
+const msParte = () => G.acum + (G.estado === 'grabando' ? Date.now() - G.inicio : 0);
+const msTotal = () => (G.estado !== 'inactivo' ? G.base + msParte() : (R?.duracion || 0));
+
+$('#btnMic').onclick = () => {
+  if (G.estado === 'inactivo') iniciarGrabacion();
+  else if (G.estado === 'grabando') pausar();
+  else if (G.estado === 'pausado') reanudar();
+};
+$('#btnFin').onclick = () => { if (confirm('¿Terminar la grabación? El audio se guardará y se subirá a la nube.')) terminar(); };
+$('#chkTranscribir').onchange = e => { if (G.estado === 'grabando') { if (e.target.checked) { G.recogFatal = false; iniciarDictado(); } else detenerDictado(); } };
+
+async function iniciarGrabacion() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('Este navegador no permite grabar audio. Usa Google Chrome.', 'err');
+  try {
+    G.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) { return toast('No se pudo usar el micrófono: da permiso en el candado de la barra de direcciones.', 'err'); }
+  const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  const mime = tipos.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  try { G.mr = new MediaRecorder(G.stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : {}); }
+  catch { G.mr = new MediaRecorder(G.stream); }
+  G.mime = G.mr.mimeType || mime || 'audio/webm';
+  G.rid = RID; G.pid = nuevoKey('a'); G.idx = 0; G.chunks = []; G.pending = Promise.resolve();
+  G.acum = 0; G.base = R.duracion || 0; G.inicio = Date.now(); G.estado = 'grabando';
+  G.recogFatal = false; G.recogEspera = 300; avisoDictado('');
+  const parte = { pid: G.pid, rid: G.rid, mime: G.mime, dur: 0, base: G.base, estado: 'grabando', creado: Date.now() };
+  await idbPut('partes', parte).catch(() => {});
+  G.mr.ondataavailable = e => {
+    if (!e.data || !e.data.size) return;
+    const i = G.idx++; G.chunks.push(e.data);
+    const pid = G.pid, blob = e.data;
+    G.pending = G.pending.then(() => idbPut('chunks', { k: pid + '_' + String(i).padStart(6, '0'), pid, idx: i, blob })).catch(() => {});
+  };
+  G.mr.onstop = finalizarParte;
+  G.mr.start(10000);
+  iniciarMedidor(); pedirWakeLock();
+  if ($('#chkTranscribir').checked) iniciarDictado();
+  if (/Android/i.test(navigator.userAgent) && $('#chkTranscribir').checked)
+    avisoDictado('En Android, Chrome puede sonar un “bip” cada vez que el dictado se reinicia. Si el dictado deja de funcionar, el audio se sigue grabando.');
+  clearInterval(G.tick); G.tick = setInterval(actualizarUI, 250);
+  actualizarUI();
+}
+function pausar() {
+  if (G.estado !== 'grabando') return;
+  try { G.mr.pause(); } catch { }
+  G.acum += Date.now() - G.inicio; G.estado = 'pausado';
+  G.stream.getAudioTracks().forEach(t => t.enabled = false);
+  detenerDictado(); actualizarUI();
+}
+function reanudar() {
+  if (G.estado !== 'pausado') return;
+  G.stream.getAudioTracks().forEach(t => t.enabled = true);
+  try { G.mr.resume(); } catch { }
+  G.inicio = Date.now(); G.estado = 'grabando';
+  if ($('#chkTranscribir').checked) iniciarDictado();
+  actualizarUI();
+}
+function terminar() {
+  if (G.estado !== 'grabando' && G.estado !== 'pausado') return;
+  if (G.estado === 'grabando') G.acum += Date.now() - G.inicio;
+  G.estado = 'deteniendo';
+  detenerDictado();
+  try { if (G.mr.state !== 'inactive') G.mr.stop(); else finalizarParte(); } catch { finalizarParte(); }
+  actualizarUI();
+}
+async function finalizarParte() {
+  const pid = G.pid, rid = G.rid, mime = G.mime, dur = G.acum, base = G.base;
+  await G.pending;
+  G.stream?.getTracks().forEach(t => t.stop());
+  detenerMedidor(); soltarWakeLock(); clearInterval(G.tick);
+  const blob = new Blob(G.chunks, { type: mime });
+  const p = (await idbGet('partes', pid).catch(() => null)) || { pid, rid, mime, base, creado: Date.now() };
+  Object.assign(p, { dur, size: blob.size, estado: 'local' });
+  await idbPut('partes', p).catch(() => {});
+  if (R && RID === rid) { R.duracion = base + dur; await guardarYa(); }
+  else await store.saveReunion(rid, { duracion: base + dur }).catch(() => {});
+  G.estado = 'inactivo'; G.chunks = []; G.stream = null; G.mr = null; G.rid = null;
+  setInterim('');
+  actualizarUI();
+  await refrescarAudios();
+  if (!IDB) {
+    // Sin IndexedDB: descarga directa para no perder el audio
+    descargar(blob, `reunion_${R?.fecha || hoyISO()}_${pid}.${extDe(mime)}`);
+  }
+  if (store.canUpload) subirParte(pid, blob);
+  else toast('Audio guardado en este navegador ✓', 'ok');
+}
+function actualizarUI() {
+  $('#reloj').textContent = fmtT(msTotal());
+  const e = G.estado, b = $('#btnMic');
+  b.className = 'mic ' + e;
+  b.innerHTML = e === 'grabando' ? '<span class="ico">⏸</span><span>Pausar</span>'
+    : e === 'pausado' ? '<span class="ico">🎙</span><span>Reanudar</span>'
+    : e === 'deteniendo' ? '<span class="ico">⏳</span><span>Guardando…</span>'
+    : '<span class="ico">🎙</span><span>' + ((R?.duracion) ? 'Grabar otra parte' : 'Iniciar grabación') + '</span>';
+  b.disabled = e === 'deteniendo';
+  $('#btnFin').disabled = !(e === 'grabando' || e === 'pausado');
+  const pill = $('#estadoRec');
+  pill.textContent = { inactivo: 'Micrófono apagado', grabando: '● Grabando', pausado: '⏸ En pausa · micrófono desactivado', deteniendo: 'Guardando audio…' }[e];
+  pill.className = 'pill ' + e;
+  $('#btnVolver').disabled = e !== 'inactivo';
+  $('#dotRec').hidden = e !== 'grabando';
+  document.title = e === 'grabando' ? '● Grabando · Actas Sindicales' : e === 'pausado' ? '⏸ En pausa · Actas Sindicales' : 'Actas Sindicales';
+}
+
+// Dictado del navegador (Web Speech API)
+function avisoDictado(t) { $('#avisoDictado').textContent = t; }
+function iniciarDictado() {
+  if (!SR) { avisoDictado('Este navegador no tiene dictado. Usa Google Chrome para transcribir; el audio sí se está grabando.'); return; }
+  if (G.recogFatal) return;
+  G.recogQuiere = true;
+  if (!G.recog) {
+    const r = new SR();
+    r.lang = 'es-MX'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i], tx = res[0].transcript;
+        if (res.isFinal) agregarSegmento(tx); else interim += tx;
+      }
+      setInterim(interim.trim());
+      G.recogEspera = 300;
+    };
+    r.onerror = e => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { G.recogFatal = true; avisoDictado('El navegador bloqueó el dictado. El audio se sigue grabando; puedes escribir notas a mano.'); }
+      else if (e.error === 'audio-capture') { G.recogFatal = true; avisoDictado('El dictado no pudo usar el micrófono (en algunos Android no se puede grabar y dictar a la vez). El audio se sigue grabando.'); }
+      else if (e.error === 'language-not-supported') { G.recogFatal = true; avisoDictado('El dictado no está disponible en español en este equipo.'); }
+      else if (e.error === 'network') { G.recogEspera = 3000; avisoDictado('Sin internet: el dictado se reintentará. El audio se sigue grabando.'); }
+    };
+    r.onend = () => {
+      setInterim('');
+      if (G.recogQuiere && G.estado === 'grabando' && !G.recogFatal)
+        setTimeout(() => { if (G.recogQuiere && G.estado === 'grabando' && !G.recogFatal) { try { r.start(); } catch { } } }, G.recogEspera);
+    };
+    G.recog = r;
+  }
+  try { G.recog.start(); } catch { }
+}
+function detenerDictado() { G.recogQuiere = false; try { G.recog?.stop(); } catch { } }
+
+// Medidor de nivel
+function iniciarMedidor() {
+  try {
+    G.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = G.ctx.createMediaStreamSource(G.stream);
+    G.an = G.ctx.createAnalyser(); G.an.fftSize = 512; src.connect(G.an);
+    const buf = new Uint8Array(G.an.fftSize);
+    const loop = () => {
+      G.an.getByteTimeDomainData(buf);
+      let s = 0; for (const v of buf) { const x = (v - 128) / 128; s += x * x; }
+      $('#nivel').style.width = (G.estado === 'grabando' ? Math.min(100, Math.sqrt(s / buf.length) * 400) : 0) + '%';
+      G.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch { }
+}
+function detenerMedidor() { cancelAnimationFrame(G.raf); try { G.ctx?.close(); } catch { } G.ctx = null; $('#nivel').style.width = '0%'; }
+
+// Mantener la pantalla encendida
+async function pedirWakeLock() { try { G.wake = await navigator.wakeLock?.request('screen'); } catch { } }
+function soltarWakeLock() { try { G.wake?.release(); } catch { } G.wake = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (G.estado === 'grabando' || G.estado === 'pausado')) pedirWakeLock(); });
+window.addEventListener('beforeunload', e => { if (G.estado !== 'inactivo') { e.preventDefault(); e.returnValue = ''; } });
+
+/* ────────────────────── audios ────────────────────── */
+async function refrescarAudios() {
+  if (!RID) return;
+  const locales = (((await idbAll('partes').catch(() => [])) || []))
+    .filter(p => p.rid === RID && !(G.estado !== 'inactivo' && p.pid === G.pid)).sort((a, b) => a.creado - b.creado);
+  const remotos = Object.entries(R.audios || {}).map(([pid, a]) => ({ pid, ...a })).sort((a, b) => a.creado - b.creado);
+  let n = 0;
+  const html = [
+    ...remotos.map(a => `<div class="aud"><div class="aud-h"><b>Parte ${++n}</b><span class="tag ok">☁ En Firebase</span><span class="mut">${fmtT(a.dur)} · ${mb(a.size)}</span></div>
+      <audio controls preload="none" src="${esc(a.url)}"></audio>
+      <div class="row"><a class="btn-s" href="${esc(a.url)}" target="_blank" rel="noopener">⬇ Abrir / descargar</a></div></div>`),
+    ...locales.map(p => `<div class="aud"><div class="aud-h"><b>Parte ${++n}</b><span class="tag warn">📱 ${store.canUpload ? 'Falta subir' : 'En este navegador'}${p.estado === 'grabando' ? ' · recuperada' : ''}</span><span class="mut">${p.dur ? fmtT(p.dur) : ''}${p.size ? ' · ' + mb(p.size) : ''}</span></div>
+      <div class="prog" id="prog-${p.pid}"><i></i></div>
+      <audio id="pl-${p.pid}" controls hidden></audio>
+      <div class="row"><button class="btn-s" data-aud-play="${p.pid}">▶ Escuchar</button><button class="btn-s" data-aud-dl="${p.pid}">⬇ Descargar</button>
+      ${store.canUpload ? `<button class="btn-s" data-aud-up="${p.pid}">☁ Subir</button>` : ''}</div></div>`)
+  ].join('');
+  $('#audios').innerHTML = html || '<p class="mut">Todavía no hay audios grabados. Cada vez que terminas una grabación se guarda una parte.</p>';
+}
+$('#audios').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const pid = b.dataset.audPlay || b.dataset.audDl || b.dataset.audUp; if (!pid) return;
+  const p = await idbGet('partes', pid); if (!p) return refrescarAudios();
+  if (b.dataset.audUp) return subirParte(pid);
+  const blob = await blobDeParte(p);
+  if (!blob.size) return toast('Esta parte no tiene audio guardado.', 'err');
+  if (b.dataset.audDl) return descargar(blob, `reunion_${R.fecha || ''}_${pid}.${extDe(p.mime)}`);
+  const pl = $('#pl-' + pid); pl.hidden = false; pl.src = URL.createObjectURL(blob); pl.play();
+});
+async function subirParte(pid, blobYa) {
+  const p = await idbGet('partes', pid).catch(() => null);
+  if (!p) return;
+  const blob = blobYa && blobYa.size ? blobYa : await blobDeParte(p);
+  if (!blob.size) return toast('Esta parte no tiene audio para subir.', 'err');
+  const path = `reuniones/${p.rid}/${pid}.${extDe(p.mime)}`;
+  const barra = () => $('#prog-' + pid);
+  barra()?.classList.add('on');
+  try {
+    const url = await store.upload(path, blob, p.mime, pct => { const el = barra(); if (el) el.firstElementChild.style.width = pct + '%'; });
+    const meta = { url, path, mime: p.mime, dur: p.dur || 0, size: blob.size, base: p.base || 0, creado: p.creado || Date.now() };
+    await store.saveAudio(p.rid, pid, meta);
+    if (R && RID === p.rid) R.audios[pid] = meta;
+    await idbBorrarParte(pid);
+    toast('Audio subido a Firebase ✓', 'ok');
+  } catch (e) {
+    toast('No se pudo subir el audio. Sigue guardado en este dispositivo; usa “Subir” para reintentar.', 'err');
+  }
+  refrescarAudios();
+}
+
+/* ────────────────────── acta ────────────────────── */
+function renderDesarrollo() {
+  const orden = lineas(R.ordenTxt);
+  const cuenta = i => segsOrdenados().filter(s => s.punto === i).length;
+  $('#desarrollo').innerHTML = orden.length ? orden.map((o, i) => `<div class="punto"><label>${i + 1}. ${esc(o)}</label>
+    <textarea data-dev="${i}" rows="3" placeholder="Qué se trató en este punto…">${esc(R.desarrollo[i] || '')}</textarea>
+    <button class="btn-s" data-insertar="${i}">⤵ Insertar lo dicho en este punto (${cuenta(i)})</button></div>`).join('')
+    : '<p class="mut">Agrega el orden del día en la pestaña Datos.</p>';
+}
+$('#desarrollo').addEventListener('click', e => {
+  const b = e.target.closest('[data-insertar]'); if (!b) return;
+  const i = +b.dataset.insertar;
+  const txt = segsOrdenados().filter(s => s.punto === i).map(s => (s.habla ? s.habla + ': ' : '') + s.texto).join(' ');
+  if (!txt) return toast('No hay transcripción en este punto.');
+  const ta = $(`[data-dev="${i}"]`);
+  ta.value = (ta.value ? ta.value.trim() + '\n' : '') + txt;
+  R.desarrollo[i] = ta.value; guardar();
+});
+function renderAcuerdos() {
+  $('#acuerdos').innerHTML = R.acuerdos.length ? R.acuerdos.map((a, i) => `<div class="acu"><span class="ord">${ordinal(i + 1)}${a.t != null ? ` <span class="mut">· ${fmtT(a.t)}</span>` : ''}</span>
+    <textarea data-acu="${i}" rows="2">${esc(a.texto)}</textarea>
+    <div class="acu-btns"><button data-up="${i}" title="Subir">▲</button><button data-down="${i}" title="Bajar">▼</button><button data-del="${i}" title="Quitar">✕</button></div></div>`).join('')
+    : '<p class="mut">Sin acuerdos todavía. Regístralos durante la grabación con 📌 o agrégalos aquí.</p>';
+}
+$('#acuerdos').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const A = R.acuerdos, d = b.dataset;
+  if (d.up !== undefined && +d.up > 0) { const i = +d.up; [A[i - 1], A[i]] = [A[i], A[i - 1]]; }
+  else if (d.down !== undefined && +d.down < A.length - 1) { const i = +d.down; [A[i + 1], A[i]] = [A[i], A[i + 1]]; }
+  else if (d.del !== undefined) { if (A[+d.del].texto && !confirm('¿Quitar este acuerdo?')) return; A.splice(+d.del, 1); }
+  else return;
+  renderAcuerdos(); guardar();
+});
+$('#btnAddAcuerdo').onclick = () => { R.acuerdos.push({ texto: '' }); renderAcuerdos(); $(`[data-acu="${R.acuerdos.length - 1}"]`).focus(); guardar(); };
+
+function renderFirmantes() {
+  $('#firmantes').innerHTML = R.firmantes.map((f, i) => `<div class="fir"><input type="text" data-fn="${i}" placeholder="Nombre completo" value="${esc(f.nombre)}"><input type="text" data-fc="${i}" placeholder="Cargo" value="${esc(f.cargo)}"><button data-fdel="${i}" title="Quitar">✕</button></div>`).join('')
+    || '<p class="mut">Sin firmantes.</p>';
+}
+$('#firmantes').addEventListener('click', e => { const b = e.target.closest('[data-fdel]'); if (!b) return; R.firmantes.splice(+b.dataset.fdel, 1); renderFirmantes(); guardar(); });
+$('#btnAddFirma').onclick = () => { R.firmantes.push({ nombre: '', cargo: '' }); renderFirmantes(); guardar(); };
+$('#btnFirmasCfg').onclick = () => { R.firmantes = parseFirmantes(CFG.firmantesTxt); renderFirmantes(); guardar(); };
+$('#btnHoraAhora').onclick = () => { R.horaCierre = ahoraHM(); $('[data-f="horaCierre"]').value = R.horaCierre; guardar(); };
+
+function cargarDocx() {
+  if (window.docx) return Promise.resolve();
+  return new Promise((ok, err) => { const s = document.createElement('script'); s.src = DOCX_URL; s.onload = ok; s.onerror = () => err(new Error('sin conexión')); document.head.appendChild(s); });
+}
+/* ────────────────────── orden del día ────────────────────── */
+const PUNTOS_FRECUENTES = ['Pase de lista y verificación del quórum legal', 'Instalación legal de la asamblea', 'Lectura y aprobación del orden del día',
+  'Lectura y aprobación del acta anterior', 'Información sindical', 'Informe de la comisión de finanzas', 'Análisis de la situación política y educativa',
+  'Elección de representantes', 'Plan de acción', 'Asuntos generales', 'Clausura de la asamblea'];
+function convocaDefault() {
+  const f = parseFirmantes(CFG.firmantesTxt)[0] || { nombre: '', cargo: '' };
+  return { convocaNombre: f.nombre, convocaCargo: f.cargo, fechaEmision: hoyISO(),
+    convocaNotas: 'Por la importancia de los asuntos a tratar, se solicita su puntual asistencia.' };
+}
+// Conserva renglones vacíos mientras se edita; lineas() los descarta en lo demás
+const ordenArr = () => String(R.ordenTxt || '').split('\n').map(x => x.trim());
+const hayTranscripcion = () => Object.values(SEGS).some(s => s && s.texto);
+function ordenCambio(rerender = true) {
+  if (rerender) renderOrden();
+  renderSelectores(); renderDesarrollo();
+  if (!rerender) return;
+  renderTranscripcion();
+}
+function renderOrden() {
+  const o = ordenArr();
+  $('#ordenLista').innerHTML = o.some(Boolean) ? o.map((t, i) => `<div class="op"><span class="n">${i + 1}.</span>
+    <input type="text" data-op="${i}" value="${esc(t)}">
+    <div class="acu-btns"><button data-oup="${i}" title="Subir">▲</button><button data-odown="${i}" title="Bajar">▼</button><button data-odel="${i}" title="Quitar">✕</button></div></div>`).join('')
+    : '<p class="mut">Sin puntos todavía. Agrega uno o toca un punto frecuente.</p>';
+  const ya = new Set(lineas(R.ordenTxt).map(x => x.toLowerCase()));
+  $('#ordenSug').innerHTML = PUNTOS_FRECUENTES.filter(p => !ya.has(p.toLowerCase())).map(p => `<button type="button">${esc(p)}</button>`).join('');
+  $('#avisoOrden').textContent = hayTranscripcion() ? 'Esta reunión ya tiene transcripción: si mueves o quitas puntos, los fragmentos ya grabados conservan el número de punto que tenían.' : '';
+}
+function moverOrden(i, j, quitar) {
+  const o = lineas(R.ordenTxt), dv = R.desarrollo;
+  while (dv.length < o.length) dv.push('');
+  if (quitar) { o.splice(i, 1); dv.splice(i, 1); }
+  else { if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; [dv[i], dv[j]] = [dv[j], dv[i]]; }
+  R.ordenTxt = o.join('\n'); ordenCambio(); guardar();
+}
+$('#ordenLista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.oup !== undefined) moverOrden(+d.oup, +d.oup - 1);
+  else if (d.odown !== undefined) moverOrden(+d.odown, +d.odown + 1);
+  else if (d.odel !== undefined) moverOrden(+d.odel, 0, true);
+});
+$('#ordenLista').addEventListener('focusout', () => { const limpio = lineas(R.ordenTxt).join('\n'); if (limpio !== R.ordenTxt) { R.ordenTxt = limpio; guardar(); } });
+function agregarPunto(t) {
+  t = String(t || '').trim(); if (!t) return;
+  const o = lineas(R.ordenTxt);
+  // "Clausura" y "Asuntos generales" se quedan al final
+  let pos = o.length;
+  while (pos > 0 && /^(clausura|asuntos generales)/i.test(o[pos - 1]) && !/^(clausura|asuntos generales)/i.test(t)) pos--;
+  o.splice(pos, 0, t);
+  if (pos < R.desarrollo.length) R.desarrollo.splice(pos, 0, '');
+  R.ordenTxt = o.join('\n'); ordenCambio(); guardar();
+}
+$('#formOrden').addEventListener('submit', e => { e.preventDefault(); agregarPunto($('#ordenNuevo').value); $('#ordenNuevo').value = ''; $('#ordenNuevo').focus(); });
+$('#ordenSug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) agregarPunto(b.textContent); });
+$('#btnOrdenDef').onclick = () => {
+  if (lineas(R.ordenTxt).length && !confirm('¿Reemplazar los puntos actuales por el orden del día predeterminado?')) return;
+  R.ordenTxt = lineas(CFG.ordenTxt).join('\n'); R.desarrollo = []; ordenCambio(); guardar();
+};
+
+async function bajarWord(constructor, nombre, boton) {
+  const txt = boton.textContent; boton.disabled = true; boton.textContent = 'Generando…';
+  try {
+    await guardarYa();
+    await cargarDocx();
+    const blob = await window.docx.Packer.toBlob(constructor());
+    descargar(blob, nombre);
+    toast('Documento descargado ✓', 'ok');
+  } catch (e) { toast('No se pudo generar el Word: ' + e.message, 'err'); }
+  boton.disabled = false; boton.textContent = txt;
+}
+$('#btnOrdenWord').onclick = () => {
+  if (!lineas(R.ordenTxt).length) return toast('Agrega al menos un punto al orden del día.', 'err');
+  bajarWord(() => construirOrdenDia(window.docx, R, CFG), `Orden_del_dia_${R.fecha || hoyISO()}_${limpiaNombre(R.tipo || 'asamblea')}.docx`, $('#btnOrdenWord'));
+};
+
+$('#btnWord').onclick = async () => {
+  const b = $('#btnWord'); b.disabled = true; b.textContent = 'Generando…';
+  try {
+    await guardarYa();
+    await cargarDocx();
+    const doc = construirActa(window.docx, R, CFG, segsOrdenados(), { anexoTranscripcion: $('#chkAnexo').checked });
+    const blob = await window.docx.Packer.toBlob(doc);
+    descargar(blob, `Acta_${R.fecha || hoyISO()}_${limpiaNombre(R.tipo || 'asamblea')}.docx`);
+    toast('Acta descargada ✓', 'ok');
+  } catch (e) { toast('No se pudo generar el Word: ' + e.message, 'err'); }
+  b.disabled = false; b.textContent = '📄 Descargar acta en Word';
+};
+
+/* ────────────────────── ajustes ────────────────────── */
+let vistaPrevia = 'vLista';
+$('#btnAjustes').onclick = () => {
+  if (G.estado !== 'inactivo') return toast('Termina la grabación primero.', 'err');
+  vistaPrevia = $('#vReunion').hidden ? 'vLista' : 'vReunion';
+  $('#cfgEncabezado').value = CFG.encabezado || ''; $('#cfgDelegacion').value = CFG.delegacion || '';
+  $('#cfgLugar').value = CFG.lugar || ''; $('#cfgSede').value = CFG.sede || ''; $('#cfgLema').value = CFG.lema || '';
+  $('#cfgFirmantes').value = CFG.firmantesTxt || ''; $('#cfgOrden').value = CFG.ordenTxt || '';
+  $('#cfgGeminiKey').value = CFG.geminiKey || ''; $('#cfgGeminiModelo').value = CFG.geminiModelo || '';
+  show('vAjustes');
+};
+$('#btnVolverAj').onclick = () => show(vistaPrevia);
+$('#btnVerClave').onclick = () => { const i = $('#cfgGeminiKey'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#btnGuardarCfg').onclick = async () => {
+  CFG = { encabezado: $('#cfgEncabezado').value, delegacion: $('#cfgDelegacion').value.trim(), lugar: $('#cfgLugar').value.trim(), sede: $('#cfgSede').value.trim(), lema: $('#cfgLema').value.trim(),
+    firmantesTxt: $('#cfgFirmantes').value, ordenTxt: $('#cfgOrden').value,
+    geminiKey: $('#cfgGeminiKey').value.trim(), geminiModelo: $('#cfgGeminiModelo').value.trim() };
+  modeloActivo = null;
+  try { await store.saveConfig(CFG); aplicarCfg(); toast('Ajustes guardados ✓', 'ok'); show(vistaPrevia); }
+  catch (e) { toast('No se pudieron guardar: ' + e.message, 'err'); }
+};
+
+/* ────────────────────── chat: preguntar a las actas ────────────────────── */
+const CHAT = { hist: [], datos: null, clave: '', ocupado: false };
+let modeloActivo = null;
+let vistaPreviaChat = 'vLista';
+const SUGERENCIAS = ['¿Qué acuerdos se tomaron en la última asamblea?', 'Resume la última asamblea', '¿Qué se ha acordado sobre movilizaciones?', '¿Qué temas quedaron pendientes?', '¿Quiénes han participado más?'];
+
+async function abrirChat(alcance = 'todas') {
+  if (G.estado !== 'inactivo') return toast('Termina la grabación primero.', 'err');
+  if (RID) await guardarYa();
+  vistaPreviaChat = $('#vReunion').hidden ? 'vLista' : 'vReunion';
+  let all = {};
+  try { all = await store.listReuniones(); } catch (e) { return toast('No se pudieron leer las reuniones: ' + e.message, 'err'); }
+  const arr = Object.entries(all).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  $('#chatAlcance').innerHTML = `<option value="todas">Todas las reuniones (${arr.length})</option>` +
+    arr.map(r => `<option value="${esc(r.id)}">Asamblea ${esc(r.tipo || '')} · ${fechaCorta(r.fecha)}</option>`).join('');
+  $('#chatAlcance').value = arr.some(r => r.id === alcance) ? alcance : 'todas';
+  CHAT.datos = null; CHAT.clave = '';
+  nuevaConversacion();
+  show('vChat');
+  setTimeout(() => $('#chatInput').focus(), 100);
+}
+$('#btnChat').onclick = () => abrirChat('todas');
+$('#btnChatReunion').onclick = () => abrirChat(RID);
+$('#btnVolverChat').onclick = () => show(vistaPreviaChat);
+$('#btnChatNuevo').onclick = () => nuevaConversacion();
+$('#chatAlcance').onchange = () => nuevaConversacion();
+$('#chatTx').onchange = () => nuevaConversacion();
+
+function nuevaConversacion() {
+  CHAT.hist = [];
+  const conIA = !!CFG.geminiKey;
+  $('#chatMsgs').innerHTML = '';
+  agregarMsg('bot', conIA
+    ? 'Hola. Pregúntame lo que quieras sobre las actas: acuerdos, quién propuso algo, qué se trató en un punto, fechas… Respondo solo con lo que está registrado.'
+    : 'Hola. Todavía no hay clave de Gemini en ⚙️ Ajustes, así que por ahora **busco palabras** en los acuerdos, el desarrollo y las transcripciones. Con la clave podré responder preguntas completas.');
+  $('#chatSug').innerHTML = SUGERENCIAS.map(s => `<button type="button">${esc(s)}</button>`).join('');
+  $('#chatModo').textContent = conIA
+    ? 'Respuestas con Gemini (IA de Google). Para responder, el contenido de las actas se envía a Google. Verifica lo importante en el acta original.'
+    : 'Modo búsqueda sin IA.';
+}
+$('#chatSug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('#chatInput').value = b.textContent; enviarPregunta(); } });
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); enviarPregunta(); });
+$('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviarPregunta(); } });
+$('#chatInput').addEventListener('input', e => { e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px'; });
+
+function md(s) {
+  const lin = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').split('\n');
+  let h = '', ul = false;
+  for (const l of lin) {
+    const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (m) { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + m[1] + '</li>'; continue; }
+    if (ul) { h += '</ul>'; ul = false; }
+    if (l.trim()) h += '<p>' + l.replace(/^#+\s*/, '') + '</p>';
+  }
+  return h + (ul ? '</ul>' : '');
+}
+function agregarMsg(tipo, texto, meta) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + tipo;
+  if (tipo === 'user') d.textContent = texto; else d.innerHTML = md(texto) + (meta ? `<div class="meta">${esc(meta)}</div>` : '');
+  $('#chatMsgs').appendChild(d);
+  $('#chatMsgs').scrollTop = $('#chatMsgs').scrollHeight;
+  return d;
+}
+
+// Junta reuniones y transcripciones del alcance elegido
+async function cargarDatosChat() {
+  const alcance = $('#chatAlcance').value, conTx = $('#chatTx').checked;
+  const clave = alcance + '|' + conTx;
+  if (CHAT.datos && CHAT.clave === clave) return CHAT.datos;
+  const all = await store.listReuniones();
+  const lista = Object.entries(all).filter(([id]) => alcance === 'todas' || id === alcance)
+    .map(([id, r]) => ({ id, ...normalizar({ ...r }) }))
+    .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.creado || 0) - (b.creado || 0));
+  for (const r of lista) {
+    r.segs = [];
+    if (conTx) {
+      const s = (await store.getSegs(r.id).catch(() => ({}))) || {};
+      r.segs = Object.values(s).filter(x => x && x.texto).sort((a, b) => a.t - b.t);
+    }
+  }
+  CHAT.datos = lista; CHAT.clave = clave;
+  return lista;
+}
+
+function textoReunion(r, conTx) {
+  const orden = lineas(r.ordenTxt), asis = lineas(r.asistentesTxt);
+  const out = [`=== REUNIÓN DEL ${fechaCorta(r.fecha)} · Asamblea ${r.tipo || ''} ===`,
+    `Horario: ${r.horaInicio || '?'} a ${r.horaCierre || '?'} h · Lugar: ${r.lugar || '-'} · Sede: ${r.sede || '-'}`,
+    `Asistentes (${r.numAsistentes || asis.length || '?'}): ${asis.join(', ') || 'sin lista'}`,
+    'Orden del día:', ...orden.map((o, i) => `${i + 1}. ${o}`)];
+  const dev = orden.map((o, i) => lineas(r.desarrollo[i]).length ? `Punto ${i + 1} (${o}): ${lineas(r.desarrollo[i]).join(' ')}` : '').filter(Boolean);
+  if (dev.length) out.push('Desarrollo:', ...dev);
+  const acus = r.acuerdos.map(a => (a.texto || '').trim()).filter(Boolean);
+  out.push('Acuerdos:', ...(acus.length ? acus.map((t, i) => `${ordinal(i + 1)}. ${t}`) : ['(sin acuerdos registrados)']));
+  const fir = r.firmantes.filter(f => f.nombre || f.cargo).map(f => `${f.nombre} (${f.cargo})`);
+  if (fir.length) out.push('Firmantes: ' + fir.join('; '));
+  if (conTx && r.segs.length) {
+    out.push('Transcripción automática:');
+    r.segs.forEach(s => out.push(`[${fmtT(s.t)}] (punto ${s.punto + 1})${s.habla ? ' ' + s.habla + ':' : ''} ${s.texto}`));
+  }
+  return out.join('\n');
+}
+function construirContexto(lista) {
+  const LIM = 600000; // caracteres; Gemini Flash admite mucho más, pero así es rápido
+  let conTx = lista.map(() => true), recortado = false;
+  const armar = () => lista.map((r, i) => textoReunion(r, conTx[i])).join('\n\n');
+  let txt = armar();
+  // Si no cabe, quita primero las transcripciones de las reuniones más antiguas
+  for (let i = 0; txt.length > LIM && i < lista.length; i++) { if (lista[i].segs.length) { conTx[i] = false; recortado = true; txt = armar(); } }
+  if (txt.length > LIM) { txt = txt.slice(txt.length - LIM); recortado = true; }
+  return { txt, recortado };
+}
+
+async function llamarGemini(modelo, body) {
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CFG.geminiKey }, body: JSON.stringify(body)
+  });
+}
+async function descubrirModelo() {
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': CFG.geminiKey } });
+    const j = await r.json();
+    const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => m.name.replace(/^models\//, ''))
+      .filter(n => /flash/.test(n) && !/(image|tts|audio|live|embedding|vision|learnlm)/.test(n));
+    const estables = ms.filter(n => !/(exp|preview)/.test(n));
+    const num = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+    const orden = l => l.sort((a, b) => num(b) - num(a) || (/lite/.test(a) - /lite/.test(b)));
+    return orden(estables)[0] || orden(ms)[0] || null;
+  } catch { return null; }
+}
+async function preguntarGemini(sistema, hist) {
+  const body = { systemInstruction: { parts: [{ text: sistema }] }, contents: hist.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: { temperature: 0.2 } };
+  let modelo = modeloActivo || CFG.geminiModelo || 'gemini-flash-latest';
+  let res = await llamarGemini(modelo, body);
+  if (res.status === 404) {
+    const alt = await descubrirModelo();
+    if (alt && alt !== modelo) { modelo = alt; res = await llamarGemini(modelo, body); }
+  }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const m = j.error?.message || '';
+    if (res.status === 400 && /api key/i.test(m)) throw new Error('La clave de Gemini no es válida. Revísala en ⚙️ Ajustes.');
+    if (res.status === 403) throw new Error('La clave de Gemini no tiene permiso. Revisa que esté activa en AI Studio.');
+    if (res.status === 429) throw new Error('Se alcanzó el límite gratuito de Gemini por ahora. Espera un minuto e inténtalo de nuevo.');
+    throw new Error(m || 'Error ' + res.status + ' al consultar Gemini.');
+  }
+  modeloActivo = modelo;
+  const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+  if (!txt) throw new Error(j.promptFeedback?.blockReason ? 'Gemini no respondió (' + j.promptFeedback.blockReason + ').' : 'Gemini no devolvió respuesta. Intenta reformular la pregunta.');
+  return { txt, modelo };
+}
+
+// Respaldo sin IA: busca palabras en acuerdos, desarrollo y transcripciones
+function buscarLocal(pregunta, lista) {
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const VACIAS = new Set('que como cual cuales cuando donde quien quienes cuanto cuanta cuantos cuantas para por con sin sobre los las del una uno unos unas hay fue fueron son esta este estos estas ese esa eso entre desde hasta tiene tienen tuvo hizo dijo segun algo todo todos todas mas muy pero porque sea ser han habia ultima ultimo asamblea reunion reuniones acta actas'.split(' '));
+  const terms = [...new Set(norm(pregunta).split(/[^a-z0-9ñ]+/).filter(w => w.length > 2 && !VACIAS.has(w)))].map(w => w.length > 5 ? w.slice(0, 5) : w);
+  if (!terms.length) return null;
+  const hits = [];
+  const evaluar = (texto, donde, r, peso) => { const n = norm(texto); const sc = terms.filter(t => n.includes(t)).length; if (sc) hits.push({ sc: sc * peso, texto, donde, r }); };
+  for (const r of lista) {
+    const orden = lineas(r.ordenTxt);
+    r.acuerdos.forEach((a, i) => a.texto && evaluar(a.texto, 'acuerdo ' + ordinal(i + 1), r, 3));
+    orden.forEach((o, i) => r.desarrollo[i] && evaluar(r.desarrollo[i], 'desarrollo, punto ' + (i + 1), r, 2));
+    r.segs.forEach(s => evaluar((s.habla ? s.habla + ': ' : '') + s.texto, 'transcripción ' + fmtT(s.t), r, 1));
+  }
+  hits.sort((a, b) => b.sc - a.sc || (b.r.fecha || '').localeCompare(a.r.fecha || ''));
+  return hits.slice(0, 8);
+}
+
+async function enviarPregunta() {
+  const q = $('#chatInput').value.trim();
+  if (!q || CHAT.ocupado) return;
+  CHAT.ocupado = true; $('#chatEnviar').disabled = true;
+  $('#chatInput').value = ''; $('#chatInput').style.height = 'auto';
+  $('#chatSug').innerHTML = '';
+  agregarMsg('user', q);
+  const espera = agregarMsg('bot cargando', 'Revisando las actas…');
+  try {
+    const lista = await cargarDatosChat();
+    if (!lista.length) { espera.remove(); agregarMsg('bot', 'Todavía no hay reuniones registradas para consultar.'); return; }
+    if (CFG.geminiKey) {
+      const { txt: ctx, recortado } = construirContexto(lista);
+      const sistema = `Eres el asistente de consulta de las actas de la ${CFG.delegacion || 'delegación sindical'}. Respondes en español de México, de forma clara y breve, SOLO con la información de las reuniones que aparece abajo (datos, orden del día, desarrollo, acuerdos, firmantes y transcripciones).
+Reglas:
+1. Si la respuesta no está en las actas, dilo con claridad. No inventes nombres, cifras, fechas ni acuerdos.
+2. Cuando cites algo, indica la fecha de la reunión y, si es un acuerdo, su número (ejemplo: "Asamblea del 08/12/2026, acuerdo SEGUNDO").
+3. Lo escrito en los acuerdos y el desarrollo tiene prioridad sobre la transcripción, que es automática y puede tener errores.
+4. Puedes usar listas con guiones y **negritas**. No uses tablas.
+Hoy es ${fechaCorta(hoyISO())}.${recortado ? '\nNota: por tamaño, se omitieron transcripciones de las reuniones más antiguas.' : ''}
+
+INFORMACIÓN DE LAS ACTAS:
+${ctx}`;
+      CHAT.hist.push({ role: 'user', text: q });
+      try {
+        const { txt } = await preguntarGemini(sistema, CHAT.hist.slice(-12));
+        CHAT.hist.push({ role: 'model', text: txt });
+        espera.remove();
+        agregarMsg('bot', txt, `${lista.length} reunión${lista.length === 1 ? '' : 'es'} consultada${lista.length === 1 ? '' : 's'}${recortado ? ' · sin algunas transcripciones antiguas' : ''}`);
+      } catch (e) {
+        CHAT.hist.pop();
+        throw e;
+      }
+    } else {
+      const hits = buscarLocal(q, lista);
+      espera.remove();
+      if (!hits) agregarMsg('bot', 'Escribe palabras clave más específicas, por ejemplo: “convivio aportación” o “paro diciembre”.');
+      else if (!hits.length) agregarMsg('bot', 'No encontré esas palabras en las actas. Prueba con otras palabras.');
+      else agregarMsg('bot', 'Encontré esto en las actas:\n' + hits.map(h => `- **${fechaCorta(h.r.fecha)} · ${h.donde}:** ${h.texto.length > 260 ? h.texto.slice(0, 260) + '…' : h.texto}`).join('\n'),
+        'Búsqueda por palabras (sin IA)');
+    }
+  } catch (e) {
+    espera.remove();
+    agregarMsg('bot err', e.message || String(e));
+  } finally {
+    CHAT.ocupado = false; $('#chatEnviar').disabled = false; $('#chatInput').focus();
+  }
+}
+
+/* ────────────────────── modal de texto ────────────────────── */
+function pedirTexto(titulo, valor = '', { borrar = false, ayuda = '' } = {}) {
+  return new Promise(res => {
+    $('#mTitulo').textContent = titulo; $('#mAyuda').textContent = ayuda;
+    const ta = $('#mTexto'); ta.value = valor;
+    $('#mBorrar').hidden = !borrar;
+    $('#modal').classList.remove('hidden'); setTimeout(() => ta.focus(), 50);
+    const fin = v => { $('#modal').classList.add('hidden'); $('#mOk').onclick = $('#mCancel').onclick = $('#mBorrar').onclick = null; res(v); };
+    $('#mOk').onclick = () => fin(ta.value.trim());
+    $('#mCancel').onclick = () => fin(null);
+    $('#mBorrar').onclick = () => fin('__BORRAR__');
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
